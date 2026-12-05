@@ -1,9 +1,9 @@
 /* Authored, static histology plate. The menu does not need an animation loop. */
 (() => {
   const coverCopy = {
-    fa: { subject: 'دفاع از بافت', start: 'ورود به نبرد', plate: 'رگ محیطی و بافت پیرامون آن', local: 'رکوردهای همین مرورگر', nav: 'حالت‌ها و آموزش' },
-    en: { subject: 'Tissue defense', start: 'Enter the battle', plate: 'A peripheral vessel and the tissue around it', local: 'Records in this browser', nav: 'Game modes and learning' },
-    fr: { subject: 'Défense des tissus', start: 'Entrer dans la bataille', plate: 'Vaisseau périphérique et tissu environnant', local: 'Records de ce navigateur', nav: 'Modes et apprentissage' },
+    fa: { start: 'ورود به نبرد', plate: 'رگ محیطی و بافت پیرامون آن', local: 'رکوردهای همین مرورگر', nav: 'حالت‌ها و آموزش' },
+    en: { start: 'Enter the battle', plate: 'A peripheral vessel and the tissue around it', local: 'Records in this browser', nav: 'Game modes and learning' },
+    fr: { start: 'Entrer dans la bataille', plate: 'Vaisseau périphérique et tissu environnant', local: 'Records de ce navigateur', nav: 'Modes et apprentissage' },
   };
 
   function drawPlate(canvas) {
@@ -11,11 +11,7 @@
     if (!ctx) return;
     const w = canvas.width;
     const h = canvas.height;
-    const wash = ctx.createLinearGradient(0, 0, w, h);
-    wash.addColorStop(0, '#9a5967');
-    wash.addColorStop(.52, '#773641');
-    wash.addColorStop(1, '#4d2633');
-    ctx.fillStyle = wash;
+    ctx.fillStyle = '#793d4a';
     ctx.fillRect(0, 0, w, h);
 
     const contours = new Path2D('M-80 68C32 19 123 30 180 89S195 171 292 160S412 21 531 61S611 139 765 108M-56 397C35 413 67 482 176 435S270 324 390 381S557 516 760 437M167 -41C225 45 259 48 334 17M550 510C523 432 562 390 621 370S696 352 746 277');
@@ -79,20 +75,18 @@
     return h('main', { className: 'tol-cover' },
       h('div', { className: 'tol-cover-inner' },
         h('header', { className: 'tol-cover-header' },
-          h('span', null, copy.subject), h('div', { className: 'tol-cover-tools' }, ...tools)),
-        h('div', { className: 'tol-cover-hero' },
+          h('h1', { className: 'tol-cover-title' }, labels.title),
+          h('div', { className: 'tol-cover-tools' }, ...tools)),
+        h('div', { className: 'tol-cover-main' },
           h('div', null,
-            h('h1', { className: 'tol-cover-title' }, labels.title),
-            locale === 'fa' && h('span', { className: 'tol-cover-latin', dir: 'ltr' }, labels.latin),
-            h('p', { className: 'tol-cover-lead' }, labels.tagline),
             h('button', { type: 'button', className: 'tol-cover-start', onClick: onStart },
-              copy.start, h('small', null, organ))),
+              copy.start, h('small', null, organ)),
+            h('nav', { className: 'tol-cover-nav', 'aria-label': copy.nav }, ...navigation.map((item) =>
+              h('button', { type: 'button', key: item.key, onClick: item.go },
+                item.label, item.key === 'board' && h('small', null, copy.local))))),
           h('figure', { className: 'tol-cover-plate' },
             h('canvas', { width: 720, height: 534, ref: (node) => { if (node) drawPlate(node); }, 'aria-hidden': true }),
             h('figcaption', null, copy.plate))),
-        h('nav', { className: 'tol-cover-nav', 'aria-label': copy.nav }, ...navigation.map((item) =>
-          h('button', { type: 'button', key: item.key, onClick: item.go },
-            item.label, h('small', null, item.key === 'board' ? copy.local : item.description)))),
         h('footer', { className: 'tol-cover-credit' }, labels.credit)));
   };
 })();

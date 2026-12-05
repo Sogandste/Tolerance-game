@@ -1,39 +1,34 @@
-/* Menu cover */
+/* Campaign index */
 .tol-cover {
   position: absolute;
   inset: 0;
   overflow: auto;
   color: #382727;
   background: #f0e2d3;
-  background-image: repeating-linear-gradient(0deg, #7a403907 0 1px, transparent 1px 5px);
 }
-.tol-cover-inner { max-width: 1330px; margin: auto; padding: 18px clamp(18px, 5vw, 75px) 25px; }
-.tol-cover-header { min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #aa8c7d; }
-.tol-cover-header > span { color: #654540; font-size: .83rem; font-weight: 720; }
-.tol-cover-tools { display: flex; gap: 4px; }
-.tol-cover-tools button { color: #523233; width: auto; min-width: 42px; min-height: 42px; }
+.tol-cover-inner { max-width: 1030px; margin: auto; padding: 18px clamp(16px, 5vw, 48px) 25px; }
+.tol-cover-header { min-height: 60px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #aa8c7d; }
+.tol-cover-title { margin: 0; font-size: clamp(1.75rem, 3.2vw, 2.85rem); font-weight: 850; line-height: 1.2; color: #522b31; }
+:lang(en) .tol-cover-title, :lang(fr) .tol-cover-title { font-family: Georgia, serif; font-weight: 700; }
+.tol-cover-tools { display: flex; gap: 4px; flex: none; }
+.tol-cover-tools button { color: #523233; width: auto; min-width: 44px; min-height: 44px; }
 .tol-cover-tools button:hover { color: #4b2326; background: #e4cbbd; }
-.tol-cover-hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(24px, 6vw, 86px); padding-block: clamp(24px, 5vw, 70px); }
-.tol-cover-title { margin: 0; font-size: clamp(3rem, 8vw, 7.6rem); font-weight: 850; line-height: 1.08; letter-spacing: -.025em; color: #522b31; }
-:lang(en) .tol-cover-title, :lang(fr) .tol-cover-title { font-family: Georgia, serif; font-weight: 700; font-size: clamp(3rem, 6.7vw, 6.75rem); }
-.tol-cover-latin { display: block; color: #81574a; font-family: Georgia, serif; font-size: .84rem; font-weight: 600; letter-spacing: .24em; margin-block-start: 9px; }
-.tol-cover-lead { max-width: 34ch; font-size: clamp(1rem, 1.6vw, 1.22rem); line-height: 1.85; margin-block: 14px 22px; color: #583d39; }
-.tol-cover-start { display: inline-flex; gap: 16px; align-items: center; justify-content: space-between; background: #632f36; color: #fff2df; border: 1px solid #632f36; min-height: 49px; padding: 9px 16px; font-size: 1rem; font-weight: 750; }
+.tol-cover-main { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); align-items: start; gap: clamp(24px, 5vw, 60px); padding-block: 26px; }
+.tol-cover-start { display: flex; gap: 4px 14px; flex-wrap: wrap; align-items: baseline; justify-content: space-between; width: 100%; background: #632f36; color: #fff2df; border: 1px solid #632f36; min-height: 48px; padding: 10px 14px; text-align: start; font-size: 1rem; font-weight: 750; }
 .tol-cover-start:hover { background: #4e2127; }
-.tol-cover-start small { color: #efc8b7; font-size: .75rem; font-weight: 600; }
-.tol-cover-plate { margin: 0; padding: 8px; border: 1px solid #9c7d6e; background: #e4cfbe; }
-.tol-cover-plate canvas { width: 100%; aspect-ratio: 1.35; display: block; background: #834650; }
-.tol-cover-plate figcaption { color: #60413d; padding: 8px 4px 1px; font-size: .78rem; }
-.tol-cover-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 20px; border-top: 1px solid #aa8c7d; }
-.tol-cover-nav button { text-align: start; padding: 12px 0; min-height: 58px; border-bottom: 1px solid #aa8c7d; color: #543334; font-weight: 760; }
-.tol-cover-nav button:hover { color: #823640; }
-.tol-cover-nav small { display: block; color: #6a4b44; font-size: .75rem; font-weight: 540; margin-top: 2px; }
-.tol-cover-credit { color: #624740; padding-top: 16px; font-size: .77rem; line-height: 1.7; }
+.tol-cover-start small { color: #efc8b7; font-size: .79rem; font-weight: 600; }
+.tol-cover-nav { display: grid; margin-block-start: 10px; }
+.tol-cover-nav button { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; justify-content: space-between; text-align: start; padding: 10px 3px; min-height: 44px; border-bottom: 1px solid #aa8c7d; color: #543334; font-weight: 750; }
+.tol-cover-nav button:hover { color: #823640; background: #e9d8c8; }
+.tol-cover-nav small { color: #6a4b44; font-size: .79rem; font-weight: 540; }
+.tol-cover-plate { margin: 0; min-width: 0; }
+.tol-cover-plate canvas { width: 100%; height: auto; display: block; background: #793d4a; }
+.tol-cover-plate figcaption { color: #60413d; padding-block-start: 7px; font-size: .82rem; }
+.tol-cover-credit { border-top: 1px solid #aa8c7d; color: #624740; padding-top: 12px; font-size: .82rem; line-height: 1.7; }
 .tol-cover button:focus-visible { outline: 2px solid #753e38; outline-offset: 3px; }
-@media (max-width: 735px) {
-  .tol-cover-hero { grid-template-columns: minmax(0, 1fr); }
-  .tol-cover-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tol-cover-lead { margin-block: 10px 16px; }
+@media (max-width: 690px) {
+  .tol-cover-inner { padding-block-start: 8px; }
+  .tol-cover-main { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-block: 16px; }
 }
 
 /* The HUD stays outside the touchable map in either orientation. */
@@ -45,14 +40,18 @@
 .tol-field .tol-call-ready { color: #fff2d6; border-color: #ebbd71; background: #57372b; }
 .tol-field .tol-call-ready:hover { background: #6c4735; }
 .tol-controls { z-index: 3; }
-.tol-controls [aria-pressed="true"] { outline: 2px solid #ebbd71; outline-offset: -2px; }
+.tol-controls [aria-pressed="true"], .tol-controls [data-suggested="true"] { outline: 2px solid #ebbd71; outline-offset: -2px; }
 .tol-opening-note { position: absolute; inset-inline-start: 14px; inset-block-end: calc(var(--hud-bottom) + 10px); z-index: 4; max-width: min(390px, calc(100vw - 28px)); pointer-events: none; }
-.tol-opening-note > div { pointer-events: none; background: #e9d8bd; border-inline-start: 3px solid #ab654f; color: #492d2d; display: flex; align-items: center; gap: 8px; padding: 4px 12px; box-shadow: 0 2px 6px #160c1066; }
+.tol-opening-note > div { pointer-events: none; background: #e9d8bd; border-inline-start: 3px solid #ab654f; color: #492d2d; display: flex; align-items: center; gap: 8px; padding: 4px 12px;  }
 .tol-opening-note span { font-size: .82rem; font-weight: 680; line-height: 1.5; }
-.tol-opening-note button { pointer-events: auto; font-size: 1.15rem; min-width: 34px; min-height: 35px; }
+.tol-opening-note button { pointer-events: auto; font-size: 1.15rem; min-width: 42px; min-height: 42px; }
 .tol-field button:focus-visible { outline: 2px solid #ebbd71; outline-offset: 2px; }
 @media (orientation: portrait) {
   .tol-field { --hud-top: 110px; --hud-bottom: 124px; }
+  .tol-field[data-opening] { --hud-top: 173px; }
+  .tol-field[data-opening] .tol-opening-note { inset-block: 101px auto; inset-inline: 8px; max-width: none; }
+  .tol-field[data-opening] .tol-opening-note > div { padding: 3px 8px 3px 10px; }
+  .tol-field[data-opening] .tol-opening-note button { margin-inline-start: auto; }
   .tol-status { flex-wrap: wrap; padding-inline: 8px; gap: 6px; }
   .tol-status > :nth-child(2) { order: 3; width: 100%; flex-direction: row; justify-content: center; }
   .tol-status > div > .panel { padding-inline: 8px; }
@@ -78,9 +77,9 @@
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
   .tol-field .tol-pause-sheet { backdrop-filter: none; }
 }
-:lang(fa) .tol-cover-latin { text-align: right; }
 body:has(.tol-field) .tol-toast-viewport { inset: 78px 12px auto auto; width: min(390px, calc(100vw - 24px)); padding: 0; pointer-events: none; }
 body:has(.tol-field) .tol-toast-viewport > li { pointer-events: none; }
 @media (orientation: portrait) {
   body:has(.tol-field) .tol-toast-viewport { inset: 108px 12px auto auto; }
+  body:has(.tol-field[data-opening]) .tol-toast-viewport { top: 173px; }
 }
