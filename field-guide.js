@@ -46,6 +46,12 @@
     ctx.setLineDash([6, 21]);
     ctx.stroke(vessel);
     ctx.setLineDash([]);
+    ctx.strokeStyle = '#e3a9a548';
+    ctx.lineWidth = 2;
+    ctx.save();
+    ctx.translate(0, -30);
+    ctx.stroke(vessel);
+    ctx.restore();
 
     function oval(x, y, rx, ry, fill, angle = 0) {
       ctx.beginPath();
@@ -77,7 +83,7 @@
           h('p', { className: 'tol-cover-mission' }, copy.mission),
           h('canvas', { className: 'tol-preview', width: 1280, height: 465, 'aria-hidden': true,
             ref: (canvas) => { if (canvas) drawMap(canvas, path); } }),
-          h('button', { type: 'button', className: 'tol-cover-start', onClick: onStart }, copy.start)),
+          h('button', { type: 'button', className: 'tol-cover-start bio-cta', onClick: onStart }, copy.start)),
         h('details', { className: 'tol-cover-options' },
           h('summary', null, copy.more),
           h('nav', { className: 'tol-cover-nav', 'aria-label': copy.more }, ...navigation.map((item) =>
