@@ -1,34 +1,49 @@
-/* Campaign index */
+/* Opening screen */
 .tol-cover {
   position: absolute;
   inset: 0;
   overflow: auto;
-  color: #382727;
-  background: #f0e2d3;
+  color: #f2e7ec;
+  background: #19151e;
 }
-.tol-cover-inner { max-width: 1030px; margin: auto; padding: 18px clamp(16px, 5vw, 48px) 25px; }
-.tol-cover-header { min-height: 60px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #aa8c7d; }
-.tol-cover-title { margin: 0; font-size: clamp(1.75rem, 3.2vw, 2.85rem); font-weight: 850; line-height: 1.2; color: #522b31; }
+.tol-cover-inner {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 20px clamp(36px, 7vw, 104px);
+  max-width: 1230px;
+  min-height: 100%;
+  align-content: center;
+  margin: auto;
+  padding: clamp(18px, 4vw, 48px) clamp(18px, 5vw, 68px);
+}
+.tol-cover-command { min-width: 0; }
+.tol-cover-header { display: flex; justify-content: flex-end; border-bottom: 1px solid #665568; margin-bottom: 24px; }
+.tol-cover-tools { display: flex; gap: 4px; }
+.tol-cover-tools button { color: #e1d3df; width: auto; min-width: 44px; min-height: 44px; border-radius: 0; }
+.tol-cover-tools button:hover { color: #fff7fd; background: #3b2d42; }
+.tol-cover-title { margin: 0; font-size: clamp(2.55rem, 5.3vw, 4.8rem); font-weight: 850; line-height: 1.13; color: #fff3f4; }
 :lang(en) .tol-cover-title, :lang(fr) .tol-cover-title { font-family: Georgia, serif; font-weight: 700; }
-.tol-cover-tools { display: flex; gap: 4px; flex: none; }
-.tol-cover-tools button { color: #523233; width: auto; min-width: 44px; min-height: 44px; }
-.tol-cover-tools button:hover { color: #4b2326; background: #e4cbbd; }
-.tol-cover-main { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); align-items: start; gap: clamp(24px, 5vw, 60px); padding-block: 26px; }
-.tol-cover-start { display: flex; gap: 4px 14px; flex-wrap: wrap; align-items: baseline; justify-content: space-between; width: 100%; background: #632f36; color: #fff2df; border: 1px solid #632f36; min-height: 48px; padding: 10px 14px; text-align: start; font-size: 1rem; font-weight: 750; }
-.tol-cover-start:hover { background: #4e2127; }
-.tol-cover-start small { color: #efc8b7; font-size: .79rem; font-weight: 600; }
-.tol-cover-nav { display: grid; margin-block-start: 10px; }
-.tol-cover-nav button { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; justify-content: space-between; text-align: start; padding: 10px 3px; min-height: 44px; border-bottom: 1px solid #aa8c7d; color: #543334; font-weight: 750; }
-.tol-cover-nav button:hover { color: #823640; background: #e9d8c8; }
-.tol-cover-nav small { color: #6a4b44; font-size: .79rem; font-weight: 540; }
+.tol-cover-mission { color: #dbcbd9; font-size: .99rem; line-height: 1.8; margin: 13px 0 20px; max-width: 32ch; }
+.tol-cover-start { display: flex; gap: 4px 14px; flex-wrap: wrap; align-items: baseline; justify-content: space-between; width: 100%; background: #f1c8b7; color: #2b1d27; min-height: 48px; padding: 10px 14px; text-align: start; font-size: 1rem; font-weight: 800; }
+.tol-cover-start:hover { background: #ffdbcb; }
+.tol-cover-start small { font-size: .81rem; font-weight: 600; }
+.tol-cover-nav { display: grid; margin-block-start: 9px; }
+.tol-cover-nav button { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; justify-content: space-between; text-align: start; padding: 9px 5px; min-height: 44px; border-bottom: 1px solid #665568; color: #f2e7ec; font-weight: 650; }
+.tol-cover-nav button:hover { color: #fff7fd; background: #342735; }
+.tol-cover-nav small { color: #c2b1c1; font-size: .8rem; font-weight: 500; }
 .tol-cover-plate { margin: 0; min-width: 0; }
-.tol-cover-plate canvas { width: 100%; height: auto; display: block; background: #793d4a; }
-.tol-cover-plate figcaption { color: #60413d; padding-block-start: 7px; font-size: .82rem; }
-.tol-cover-credit { border-top: 1px solid #aa8c7d; color: #624740; padding-top: 12px; font-size: .82rem; line-height: 1.7; }
-.tol-cover button:focus-visible { outline: 2px solid #753e38; outline-offset: 3px; }
-@media (max-width: 690px) {
-  .tol-cover-inner { padding-block-start: 8px; }
-  .tol-cover-main { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-block: 16px; }
+.tol-cover-plate img { display: block; width: 100%; height: auto; aspect-ratio: 1.12; object-fit: cover; object-position: center; background: #160f21; }
+.tol-cover-plate figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 14px; padding-block-start: 9px; color: #e0d1df; font-size: .82rem; line-height: 1.65; }
+.tol-cover-plate small { color: #c8b8c8; font-size: .77rem; }
+.tol-cover-plate a { color: inherit; text-decoration: underline; text-underline-offset: .17em; }
+.tol-cover-credit { grid-column: 1 / -1; border-top: 1px solid #665568; color: #c8b8c8; padding-top: 12px; font-size: .8rem; line-height: 1.7; }
+.tol-cover :is(button, a):focus-visible { outline: 2px solid #f1c8b7; outline-offset: 3px; }
+@media (max-width: 720px) {
+  .tol-cover-inner { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 18px; padding-block-start: 8px; }
+  .tol-cover-header { margin-bottom: 13px; }
+  .tol-cover-mission { max-width: none; margin-block: 6px 12px; }
+  .tol-cover-plate img { aspect-ratio: 1.26; }
 }
 
 /* The HUD stays outside the touchable map in either orientation. */
