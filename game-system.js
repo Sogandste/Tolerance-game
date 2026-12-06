@@ -188,6 +188,16 @@
       source.start(this.ctx.currentTime + delay);
     }
 
+    pickup() {
+      this.tone(470, .15, 'sine', .085, 0, 840);
+      this.tone(940, .19, 'triangle', .05, .06, 1100);
+    }
+
+    pulse() {
+      this.tone(220, .36, 'triangle', .12, 0, 56);
+      this.noise(.26, .035, .02, 620);
+    }
+
     villainLaugh() {
       if (this.muted || !this.ctx || document.hidden) return;
       [156, 148, 138, 108].forEach((pitch, beat) => {
