@@ -17,17 +17,14 @@
     },
   };
 
-  function drawMap(canvas, path) {
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  function drawMap(ctx, width, height, path) {
     const xs = path.map(({ x }) => x);
     const ys = path.map(({ y }) => y);
     const left = Math.min(...xs), right = Math.max(...xs);
     const top = Math.min(...ys), bottom = Math.max(...ys);
-    const scale = Math.min(canvas.width / (right - left + 156), canvas.height / (bottom - top + 156));
+    const scale = Math.min(width / (right - left + 156), height / (bottom - top + 156));
     ctx.save();
-    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.translate(width / 2, height / 2);
     ctx.scale(scale, scale);
     ctx.translate(-(left + right) / 2, -(top + bottom) / 2);
 
@@ -75,14 +72,19 @@
   window.renderToleranceCover = (h, props) => {
     const { locale, labels, path, onStart, navigation, language, sound } = props;
     const copy = copyByLocale[locale];
+    let disposePreview;
     return h('main', { className: 'tol-cover' },
       h('div', { className: 'tol-cover-inner' },
         h('div', { className: 'tol-cover-tools' }, language),
         h('div', { className: 'tol-cover-main' },
-          h('h1', { className: 'tol-cover-title' }, labels.title),
+          h('h1', { className: 'tol-cover-title' }, locale === 'fa' ? 'تحمل' : labels.title),
           h('p', { className: 'tol-cover-mission' }, copy.mission),
           h('canvas', { className: 'tol-preview', width: 1280, height: 465, 'aria-hidden': true,
-            ref: (canvas) => { if (canvas) drawMap(canvas, path); } }),
+            ref: (canvas) => {
+              disposePreview?.();
+              if (canvas) disposePreview = GameUI.bindIllustration(canvas, 1280, 465,
+                (ctx, width, height) => drawMap(ctx, width, height, path));
+            } }),
           h('button', { type: 'button', className: 'tol-cover-start bio-cta', onClick: onStart }, copy.start)),
         h('details', { className: 'tol-cover-options' },
           h('summary', null, copy.more),

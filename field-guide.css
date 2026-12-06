@@ -26,7 +26,7 @@
 .tol-cover-title:lang(fa) { font-family: Vazirmatn, sans-serif; font-weight: 900; }
 :lang(en) .tol-cover-title, :lang(fr) .tol-cover-title { font-family: "Space Grotesk", sans-serif; font-weight: 700; letter-spacing: -.03em; }
 .tol-cover-mission { grid-area: mission; margin: 9px 0 24px; color: #e8d2cd; font-size: 1.1rem; line-height: 1.7; }
-.tol-preview { grid-area: map; display: block; width: 100%; height: auto; filter: drop-shadow(0 9px 16px #0e061490); }
+.tol-preview { aspect-ratio: 1280 / 465; grid-area: map; display: block; width: 100%; height: auto; filter: drop-shadow(0 9px 16px #0e061490); }
 .tol-cover-start { grid-area: start; justify-self: start; min-height: 52px; min-width: min(100%, 218px); padding: 9px 18px; background: #f0c4ae; color: #2b1d27; font-size: 1rem; font-weight: 850; }
 .tol-cover-start:hover { background: #ffdbc8; }
 .tol-cover-options { margin-block-start: 10px; max-width: min(100%, 380px); color: #e2c9c6; }
@@ -178,7 +178,7 @@
 .tol-pause-tools > .game-action { padding-inline: .62rem; }
 .tol-result-shell { min-height: 100%; display: grid; align-content: center; gap: 14px; padding: 18px 12px; }
 .tol-result-shell .game-glass {
-  width: min(100%, 520px);
+  width: min(100%, 590px);
   margin-inline: auto;
   padding: clamp(14px, 4vw, 23px);
   display: grid;
@@ -198,3 +198,5 @@
 .tol-result-actions > button { flex: 1 1 120px; padding: 6px 10px; }
 .tol-result-record > summary { min-height: 44px; padding-block: 9px; cursor: pointer; }
 .tol-result-record input { border: 1px solid var(--game-line); color: var(--game-ink); padding: 5px 8px; }
+
+.tol-status { padding-block-start: max(4px, env(safe-area-inset-top)); }
