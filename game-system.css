@@ -92,7 +92,7 @@
 .game-counter[data-stat="resource"] { color: var(--game-resource); }
 .game-counter[data-stat="health"] { color: var(--game-health); }
 .game-counter[data-stat="health"][data-low="true"] { color: var(--game-danger); }
-.game-phase { color: var(--game-phase); font-weight: 750; }
+.game-phase { color: var(--game-phase); font-weight: 700; }
 
 .game-dialog {
   box-sizing: border-box;
@@ -223,23 +223,7 @@
   }
 }
 
-@font-face {
-  font-family: Vazirmatn;
-  src: url("vazirmatn-black.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 900;
-  font-display: swap;
-  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
-}
 
-@font-face {
-  font-family: Vazirmatn;
-  src: url("vazirmatn-semibold.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
-}
 
 :root {
   --game-radius: 16px;
@@ -349,7 +333,7 @@
   border: 1px solid transparent;
   background: transparent;
   color: inherit;
-  font: 700 .77rem/1 "Space Grotesk", sans-serif;
+  font: 700 .77rem/1 var(--game-ui-font);
   letter-spacing: .025em;
 }
 .game-language button:hover { background: rgba(255,255,255,.09); }
@@ -442,13 +426,6 @@
   overflow-wrap: anywhere;
 }
 
-@font-face {
-  font-family: "Plus Jakarta Sans";
-  src: url("plus-jakarta-sans.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-}
 
 :root {
   --game-ease: cubic-bezier(.22, 1, .36, 1);
@@ -539,11 +516,6 @@
   .game-hud__stats :is(.game-counter, .game-phase) { gap: .15rem; font-size: .78rem; }
 }
 
-:is(html:lang(en), html:lang(fr)) :is(.game-glass h2, .game-glass h3, .game-dialog h2) {
-  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
-  font-weight: 700;
-}
-
 html,
 body {
   width: 100vw;
@@ -559,7 +531,7 @@ body { position: relative; }
 .game-viewport { height: 100vh; height: 100dvh; }
 .game-fullscreen[aria-disabled="true"] { opacity: .56; }
 
-html:lang(fa) :is(.game-hud, .game-rail-action, .game-dialog) { font-weight: 600; }
+.game-hud__stats { font-weight: 500; }
 
 @media (max-width: 700px) {
   .game-hud { flex-wrap: wrap; }
@@ -573,4 +545,16 @@ html:lang(fa) :is(.game-hud, .game-rail-action, .game-dialog) { font-weight: 600
     overflow: hidden;
     clip-path: inset(50%);
   }
+}
+
+.game-wave-heading {
+  font-family: var(--game-display-font);
+  font-weight: 700;
+  letter-spacing: var(--game-display-tracking);
+}
+:is(.game-term, .game-unit-cost) { font-family: var(--game-ui-font); }
+.game-counter-digit {
+  display: inline-block;
+  inline-size: .68em;
+  text-align: center;
 }
