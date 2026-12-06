@@ -65,6 +65,10 @@
     return dialog;
   }
 
+  function counterDigitParts(value, renderDigit) {
+    return value.split(/([۰-۹])/).map((part, index) => index % 2 ? renderDigit(part, index) : part);
+  }
+
   const creatorCredit = {
     fa: 'طراحی و توسعه: سوگند شایسته',
     en: 'Game Design & Development: Sogand Shayesteh',
@@ -326,6 +330,6 @@
 
   window.GameUI = {
     showPanel, glossary, confirmAction, SoundFX, shakeCost,
-    canvasResolution, watchPixelRatio, bindIllustration, bindFullscreen, fullscreenLabels, creatorCredit,
+    canvasResolution, watchPixelRatio, bindIllustration, bindFullscreen, fullscreenLabels, creatorCredit, counterDigitParts,
   };
 })();
