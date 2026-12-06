@@ -1,0 +1,71 @@
+.game-camera-reset svg { pointer-events: none; }
+.game-clock { white-space: nowrap; font-size: .75rem; }
+.game-clock bdi { font-variant-numeric: tabular-nums; }
+.game-messages { min-block-size: 48px; block-size: auto; }
+.game-messages__body { width: fit-content; max-width: min(100%, 680px); }
+.game-messages__text { overflow-wrap: anywhere; overflow: visible; text-wrap: pretty; }
+.game-messages:is([data-tone="tutorial"], [data-tone="science"], [data-tone="combo"], [data-tone="mutation"], [data-tone="event"], [data-tone="warn"]) .game-messages__body:has(.game-messages__text:not(:empty)) {
+  padding: 8px 14px;
+  margin-block: 2px;
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--game-panel) 84%, transparent);
+  backdrop-filter: blur(8px);
+  animation: game-tactical-enter .22s var(--game-ease) both;
+}
+.game-messages[data-tone="tutorial"] .game-messages__body:has(.game-messages__text:not(:empty)) {
+  color: #b6e5e9;
+  padding-inline-end: 48px;
+}
+.game-messages[data-tone="science"] { color: #b6e5e9; }
+.game-messages[data-tone="combo"] { color: #ffda84; }
+.game-messages[data-tone="mutation"] { color: #ffadaf; }
+@keyframes game-tactical-enter {
+  from { transform: translateY(-4px); opacity: .6; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.game-invader-defeat { display: flex; gap: .55rem; align-items: center; justify-content: center; color: #f9b9ae; }
+.game-invader-defeat svg { width: 68px; height: 68px; overflow: visible; }
+.game-invader-defeat strong { font-family: var(--game-display-font); font-size: 1.15rem; }
+.game-invader-bob { transform-origin: center; animation: game-invader-laugh .55s ease-in-out 4; }
+.game-invader-mouth { transform-origin: 0 10px; animation: game-invader-mouth .275s ease-in-out 8; }
+@keyframes game-invader-laugh { 50% { transform: translateY(-5px) rotate(5deg); } }
+@keyframes game-invader-mouth { 50% { transform: scaleY(1.35); } }
+.game-dialog:has(.game-researchers) .game-dialog__head h2 {
+  font-family: var(--game-display-font);
+  font-weight: 700;
+}
+.game-researchers { display: grid; gap: .85rem; }
+.game-researchers p { color: var(--game-muted); margin: 0; }
+.game-researchers table { width: 100%; border-collapse: collapse; text-align: start; font-variant-numeric: tabular-nums; }
+.game-researchers th, .game-researchers td { border-block-end: 1px solid var(--game-line); padding: .55rem .4rem; text-align: start; }
+.game-debrief-speed { color: var(--game-resource); }
+.game-researchers-player { color: var(--game-resource); font-weight: 700; }
+.game-researchers th:last-child, .game-researchers td:last-child { text-align: end; }
+@media (max-width: 700px) {
+  .game-messages { min-block-size: 62px; }
+  .game-clock { padding-inline: .25rem; }
+}
+@media (max-width: 365px) { .game-messages { min-block-size: 86px; } }
+@media (max-width: 700px) and (max-height: 480px) { .game-messages { min-block-size: 52px; } }
+.tol-map, #gameCanvas { touch-action: none; }
+.tol-debrief-stats, .cell-phase-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tol-debrief-stats .game-stat:last-child { grid-column: auto; }
+.game-phase-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-block-end: 10px; }
+.game-phase-actions .game-action { flex: 1 1 140px; min-width: 0; padding: 8px; overflow-wrap: anywhere; }
+.game-phase-actions .cell-shop-continue { flex-grow: 2; width: auto; margin: 0; }
+@media (max-width: 700px) {
+  .tol-debrief-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-invader-bob, .game-invader-mouth, .game-messages .game-messages__body { animation: none !important; }
+}
+
+@media (max-width: 480px) {
+  .tol-status.game-hud, #topbar.game-hud { column-gap: 4px; padding-inline: 3px; }
+  .game-hud__stats { padding-inline: 2px; gap: 3px; }
+  .game-hud__stats :is(.game-counter, .game-phase) { font-size: .73rem; gap: .16rem; }
+  .game-clock { font-size: .69rem; padding-inline: 0; }
+  .game-invader-defeat svg { width: 52px; height: 52px; }
+  .game-hud__health-icon { inline-size: 13px; block-size: 13px; }
+}
