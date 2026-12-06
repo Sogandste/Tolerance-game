@@ -370,13 +370,34 @@
   grid-row: 2;
   display: flex;
   align-items: center;
-  gap: 4px;
   min-inline-size: 0;
   block-size: 48px;
   padding-inline: max(8px, env(safe-area-inset-left));
   color: var(--game-muted);
   font-size: .88rem;
   line-height: 1.45;
+}
+.game-messages__body {
+  position: relative;
+  min-inline-size: 0;
+  max-block-size: 100%;
+}
+.game-messages[data-tone="tutorial"] { justify-content: center; }
+.game-messages[data-tone="tutorial"] .game-messages__body {
+  display: grid;
+  align-content: center;
+  inline-size: fit-content;
+  max-inline-size: min(100%, 680px);
+  min-block-size: 44px;
+  padding: 8px 18px;
+  padding-inline-end: 46px;
+  color: var(--game-ink);
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+  text-align: center;
+  text-wrap: pretty;
 }
 .game-messages__text {
   min-inline-size: 0;
@@ -389,7 +410,12 @@
 .game-messages[data-tone="event"] { color: var(--game-phase); }
 .game-messages[data-tone="warn"] { color: var(--game-danger); }
 .game-messages .game-messages__dismiss {
-  flex: 0 0 44px;
+  position: absolute;
+  inset-inline-end: 1px;
+  inset-block: 0;
+  margin-block: auto;
+  inline-size: 44px;
+  block-size: 44px;
   border-color: transparent;
   background: transparent;
   box-shadow: none;
@@ -397,6 +423,23 @@
 }
 @media (max-width: 700px) {
   .game-messages { block-size: 62px; }
+}
+
+@media (max-width: 365px) {
+  .game-messages { block-size: 76px; }
+}
+@media (pointer: coarse) {
+  .hotkey-badge { display: none; }
+}
+
+.game-creator-credit {
+  margin: 10px 0 0;
+  padding-block-start: 9px;
+  border-block-start: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 26%, transparent);
+  font-size: .79rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 @font-face {

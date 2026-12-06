@@ -65,12 +65,20 @@
     return dialog;
   }
 
+  const creatorCredit = {
+    fa: 'طراحی و توسعه: سوگند شایسته',
+    en: 'Game Design & Development: Sogand Shayesteh',
+    fr: 'Conception et développement : Sogand Shayesteh',
+  };
+
   class SoundFX {
     constructor(volume = 0.6) {
       this.ctx = null;
       this.output = null;
       this.volume = volume;
       this._muted = false;
+      this.ambienceFrequency = 0;
+      this.ambience = null;
     }
 
     get muted() { return this._muted; }
@@ -78,6 +86,7 @@
     set muted(value) {
       this._muted = Boolean(value);
       if (this.output) this.output.gain.setTargetAtTime(this._muted ? 0 : this.volume, this.ctx.currentTime, .02);
+      this.updateAmbience();
     }
 
     unlock() {
@@ -92,10 +101,54 @@
           this.output.connect(this.ctx.destination);
         }
         if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        this.updateAmbience();
         return this.ctx;
       } catch {
         return null;
       }
+    }
+
+    setAmbience(frequency = 0) {
+      this.ambienceFrequency = frequency;
+      this.updateAmbience();
+    }
+
+    updateAmbience() {
+      if (!this.ctx) return;
+      const frequency = this.muted ? 0 : this.ambienceFrequency;
+      if (this.ambience?.frequency === frequency) return;
+
+      const ctx = this.ctx;
+      const time = ctx.currentTime;
+      if (this.ambience) {
+        const { hum, tide, depth, pulse, envelope } = this.ambience;
+        envelope.gain.setTargetAtTime(0, time, .26);
+        tide.stop(time + 1.4);
+        hum.stop(time + 1.4);
+        hum.onended = () => {
+          for (const node of [hum, tide, depth, pulse, envelope]) node.disconnect();
+        };
+        this.ambience = null;
+      }
+      if (!frequency) return;
+
+      const hum = ctx.createOscillator();
+      const tide = ctx.createOscillator();
+      const depth = ctx.createGain();
+      const pulse = ctx.createGain();
+      const envelope = ctx.createGain();
+      hum.type = 'triangle';
+      hum.frequency.value = frequency;
+      tide.frequency.value = .17;
+      depth.gain.value = .2;
+      pulse.gain.value = .7;
+      envelope.gain.value = 0;
+      hum.connect(pulse).connect(envelope).connect(this.output);
+      tide.connect(depth).connect(pulse.gain);
+      envelope.gain.setTargetAtTime(.034, time, .7);
+      hum.start(time);
+      tide.start(time);
+      this.ambience = { frequency, hum, tide, depth, pulse, envelope };
     }
 
     tone(frequency, duration, type = 'sine', gain = .1, delay = 0, slideTo) {
@@ -273,6 +326,6 @@
 
   window.GameUI = {
     showPanel, glossary, confirmAction, SoundFX, shakeCost,
-    canvasResolution, watchPixelRatio, bindIllustration, bindFullscreen, fullscreenLabels,
+    canvasResolution, watchPixelRatio, bindIllustration, bindFullscreen, fullscreenLabels, creatorCredit,
   };
 })();
