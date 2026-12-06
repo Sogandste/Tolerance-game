@@ -212,3 +212,34 @@
   letter-spacing: var(--game-display-tracking);
   line-height: 1.45;
 }
+
+.tol-controls[data-opening="true"] > :is(.tol-defenders, .tol-wave-actions) { display: none; }
+.tol-opening {
+  display: grid;
+  inline-size: min(100%, 660px);
+  gap: 4px;
+  margin-inline: auto;
+}
+.tol-opening-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.tol-formation {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 5px;
+  min-inline-size: 0;
+  padding: 9px;
+  text-align: start;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.tol-formation strong { color: var(--game-action); }
+.tol-formation > span, .tol-formation small { color: var(--game-muted); font-weight: 400; font-size: .79rem; }
+.tol-formation small { font-size: .73rem; }
+.tol-open-manual { justify-self: center; }
+.tol-open-replay { order: 2; padding-inline: .5rem; font-size: .75rem; }
+.tol-field .game-messages:has(.tol-open-replay) { gap: 6px; }
+@media (max-width: 480px) {
+  .tol-formation { padding: 7px; }
+  .tol-field .game-messages:has(.tol-open-replay) { flex-wrap: wrap; }
+  .tol-open-replay { min-block-size: 44px; margin-inline-start: auto; }
+}
