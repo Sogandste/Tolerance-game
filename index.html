@@ -6578,7 +6578,8 @@ function dw({className:Q}){let J=D0((B)=>B.sound),q=D0((B)=>B.setSound);return J
   });
   return window.renderToleranceCover(h, {
     locale, labels: labels.menu, path,
-    onStart: action(() => store.startRun(level)),
+    onStart: action(() => store.startRun("operation")),
+    operation: fieldOperation[locale],
     language: h(uw),
     sound: { active: sound, label: labels.common.sound, toggle: action(() => store.setSound(!sound)) },
     ambience: { active: ambience, toggle: action(toggleAmbience) },
@@ -6698,6 +6699,67 @@ function layoutVessel(level) {
   });
   return { path, cumulative, length, slots };
 }
+const fieldOperation = {
+  fa: {
+    start: "دفاع از بافت", duration: "۶ موج · حدود ۱۰ دقیقه", next: "شروع موج بعد", choice: "پاسخ به تغییر مسیر",
+    stages: ["جریان اصلی را مهار کن.", "با ذخیرهٔ این موج، خط دفاع را کامل کن.", "شاخهٔ دوم باز شد. کنار مسیر کهربایی مدافع بگذار.",
+      "فشار روی شاخه بیشتر شده. بافت را از هر دو مسیر پوشش بده.", "T تنظیمی و CTLA-4 را کنار هم بگذار تا سپر غول بشکند.",
+      "آخرین یورش از هر دو مسیر می‌رسد. مدافعان نزدیک بافت را تقویت کن."],
+    support: ["تقویت شاخه", "مدافعان روی شاخه تا پایان نبرد ۳۵٪ برد بیشتر می‌گیرند."],
+    reserve: ["ذخیرهٔ مشترک", "۱۸۰ واحد IL-2 می‌گیری تا خودت محل تقویت را تعیین کنی."],
+    win: "بافت حفظ شد", loss: "خط دفاع شکست", stopped: "مهاجمان مهارشده در شاخه", damage: "آسیب رسیده از شاخه",
+    plan: "چینش آغاز", response: "پاسخ به شاخه", time: "زمان فعال", record: "بهترین سلامت بافت",
+    lesson: "در این مدل، T تنظیمی کنار CTLA-4 به مهار مهاجم سپردار کمک می‌کند. در بدن، CTLA-4 بخشی از مسیرهای تنظیم پاسخ ایمنی است.",
+  },
+  en: {
+    start: "Protect the tissue", duration: "6 waves · about 10 min", next: "Start next wave", choice: "Respond to the new branch",
+    stages: ["Hold the main vessel.", "Use the wave payout to finish your defense line.", "A second branch is open. Deploy defenders beside the amber route.",
+      "Pressure shifts to the branch. Cover both routes to the tissue.", "Pair regulatory T with CTLA-4 to break the boss shield.",
+      "The last wave hits both routes. Reinforce the nodes nearest the tissue."],
+    support: ["Reinforce the branch", "Defenders stationed on the branch gain 35% range for the rest of the battle."],
+    reserve: ["Shared reserve", "Gain 180 IL-2 and decide where to spend it."],
+    win: "Tissue protected", loss: "Defense breached", stopped: "Invaders stopped on the branch", damage: "Tissue damage from the branch",
+    plan: "Opening formation", response: "Branch response", time: "Active time", record: "Best tissue integrity",
+    lesson: "In this model, regulatory T works with CTLA-4 to stop shielded invaders. In the body, CTLA-4 helps regulate immune responses.",
+  },
+  fr: {
+    start: "Protéger le tissu", duration: "6 vagues · environ 10 min", next: "Lancer la vague suivante", choice: "Réagir à la nouvelle branche",
+    stages: ["Tiens le vaisseau principal.", "Utilise la récompense pour compléter ta ligne de défense.", "Une branche s’ouvre. Place des défenseurs le long de la voie ambrée.",
+      "La pression monte sur la branche. Couvre les deux voies vers le tissu.", "Associe un T régulateur à CTLA-4 pour briser le bouclier du boss.",
+      "Le dernier assaut vient des deux voies. Renforce les nœuds proches du tissu."],
+    support: ["Renforcer la branche", "Les défenseurs placés sur la branche gagnent 35 % de portée jusqu’à la fin."],
+    reserve: ["Réserve commune", "Reçois 180 IL-2 et choisis où les investir."],
+    win: "Tissu protégé", loss: "Défense submergée", stopped: "Intrus arrêtés sur la branche", damage: "Dégâts issus de la branche",
+    plan: "Formation de départ", response: "Réponse sur la branche", time: "Temps actif", record: "Meilleure intégrité du tissu",
+    lesson: "Dans ce modèle, le T régulateur et CTLA-4 freinent ensemble les intrus protégés. Dans l’organisme, CTLA-4 contribue à réguler la réponse immunitaire.",
+  },
+};
+
+const operationCoreOutput = .38;
+const operationWaveBudget = .65;
+const operationWaves = [
+  [[0, 0, "cd4", 3], [15, 0, "cd4", 3], [32, 0, "cd8", 2], [60, 0, "cd4", 3]],
+  [[0, 0, "cd8", 3], [14, 0, "cd4", 4], [31, 0, "apc", 1], [34, 0, "cd4", 3], [63, 0, "cd4", 3]],
+  [[0, 1, "cd4", 3], [15, 0, "cd4", 4], [29, 1, "cd8", 3], [45, 0, "apc", 1], [66, 1, "cd4", 4]],
+  [[0, 1, "cd8", 4], [13, 1, "cd4", 4], [27, 0, "cd4", 4], [41, 1, "apc", 1], [47, 1, "cd4", 4], [65, 0, "cd8", 3]],
+  [[0, 0, "cd4", 4], [14, 1, "cd8", 4], [29, 1, "cd4", 4], [42, 0, "cd8", 4], [51, 0, "maelstrom", 1]],
+  [[0, 0, "cd8", 4], [0, 1, "cd4", 4], [17, 1, "apc", 1], [20, 1, "cd8", 4], [32, 0, "bcell", 2],
+    [46, 1, "cd4", 5], [54, 0, "cd8", 4], [68, 1, "cd4", 4]],
+];
+
+D7.operation = { ...D7.periphery, operation: true, waves: operationWaves };
+
+function saveOperationRecord(integrity) {
+  try {
+    let best = Number(localStorage.getItem("tol-operation-tissue")) || 0;
+    if (integrity > best) {
+      best = integrity;
+      localStorage.setItem("tol-operation-tissue", String(best));
+    }
+    return best;
+  } catch { return integrity ?? 0; }
+}
+
 const openingFormations = {
   defend: { positions: [[2, "ctla4"], [3, "treg"]], cost: 220 },
   reserve: { positions: [[4, "ctla4"], [5, "il2"]], cost: 230 },
@@ -6725,8 +6787,8 @@ const openingTactics = {
     finished: "Première vague repoussée", produced: "Production du noyau", remaining: "Réserve",
   },
 };
-function formationRecord(plan, result) {
-  const key = "tol-opening-" + plan;
+function formationRecord(plan, result, operation = false) {
+  const key = (operation ? "tol-operation-opening-" : "tol-opening-") + plan;
   try {
     const saved = JSON.parse(localStorage.getItem(key) || "null");
     const best = saved && Number.isFinite(saved.integrity) && Number.isFinite(saved.il2) ? saved : null;
@@ -6759,11 +6821,12 @@ class VG{canvas;ctx;level;hooks;raf=0;lastTs=0;running=!1;path=[];pathLen=0;cum=
   };
   cleared=!1;nextId=1;snapT=0;ended=!1;erythrocytes=[];motes=[];constructor(Q,J,q){this.canvas=Q;let B=Q.getContext("2d");if(!B)throw Error("no 2d context");this.ctx=B,this.level=J,this.hooks=q;
   this.openingAvailable = J.id === "periphery";
+  this.operation = J.operation ? { response: null, choosingResponse: false, branchStart: null, stopped: 0, damage: 0 } : null;
   this.openingPlan = null;
   this.openingSummary = null;
   this.openingProduction = 0;
-  this.guidedOpening = this.openingAvailable && !D0.getState().progress.periphery?.cleared;
-  if (this.guidedOpening) this.gapT = 14;
+  this.guidedOpening = this.openingAvailable && (Boolean(this.operation) || !D0.getState().progress.periphery?.cleared);
+  if (this.guidedOpening || this.operation) this.gapT = 14;
   this.compactEffects = window.matchMedia("(pointer: coarse), (max-width: 700px), (prefers-reduced-motion: reduce)");
   this.orientation = window.matchMedia("(orientation: portrait)");
   this.camera = new Microscope.Camera(Q, {
@@ -6841,6 +6904,28 @@ chooseOpening(plan) {
   this.startWave(1);
   return true;
 }
+chooseResponse(key) {
+  if (!this.operation?.choosingResponse || !["support", "reserve"].includes(key)) return;
+  this.operation.choosingResponse = false;
+  this.operation.response = key;
+  if (key === "reserve") this.il2 += 180;
+  o0.upgrade();
+  this.emit(true);
+}
+operationRange(tower) {
+  return this.operation?.response === "support" && tower.slot >= this.operation.branchStart ? 1.35 : 1;
+}
+openOperationBranch() {
+  const branch = layoutVessel({
+    path: [{x:.38,y:.94},{x:.53,y:.83},{x:.64,y:.94},{x:.77,y:.77},{x:.88,y:.77},this.level.path.at(-1)],
+    slots: [{t:.14,side:-1},{t:.34,side:1},{t:.55,side:1},{t:.72,side:-1}],
+  });
+  this.operation.branchStart = this.slotPos.length;
+  this.routes.push(branch);
+  this.slotPos.push(...branch.slots);
+  this.vesselLayer = null;
+  this.hooks.onToast("operationStage");
+}
 openBranches() {
   const tissue = this.path.at(-1);
   const end = { x: tissue.x / i5, y: tissue.y / o5 };
@@ -6871,8 +6956,10 @@ start() {
     const moved = this.camera.step(dt);
     const shaking = this.shakeT > 0;
     this.shakeT = Math.max(0, this.shakeT - dt);
-    if (!document.hidden && !this.restartPromptOpen && this.status !== "paused" && this.status !== "lab") {
-      if (!this.ended && !this.openingAvailable) this.elapsed += realDt;
+    if (!document.hidden && !this.restartPromptOpen && !this.operation?.choosingResponse && this.status !== "paused" && this.status !== "lab") {
+      if (!this.ended && !this.openingAvailable && (!this.operation || (this.status === "running" && !this.cleared))) {
+        this.elapsed += this.operation ? dt : realDt;
+      }
       this.tick(dt);
       this.renderTime += dt;
       this.render();
@@ -6920,7 +7007,7 @@ resume() {
   this.lastTs = performance.now();
   updateToleranceAmbience(this.status);
   this.emit(true);
-}arm(Q){this.armedKind=Q,this.emit(!0)}ability(Q){if(this.abilityCd[Q]>0)return!1;if(this.status!=="running"&&this.status!=="prep")return!1;if(this.abilityCd[Q]=B$[Q].cooldown,o0.ability(),Q==="aire"){let J=this.enemies.filter((q)=>q.hpFrac<=0.35).sort((q,B)=>q.hp-B.hp).slice(0,10);for(let q of J)this.rings.push({x:q.x,y:q.y,r:6,maxR:42,life:0.5,color:"rgba(70,192,138,0.8)"}),this.kill(q,!1);for(let q of this.enemies)q.cloaked=!1}else if(Q==="anergy"){this.anergyT=5;let J=this.path[this.path.length-1];this.rings.push({x:J.x,y:J.y,r:20,maxR:900,life:0.9,color:"rgba(98,198,192,0.5)"})}else if(Q==="faslStorm"){let J=this.path[this.path.length-1];this.rings.push({x:J.x,y:J.y,r:20,maxR:900,life:0.9,color:"rgba(229,72,77,0.55)"});for(let q of[...this.enemies]){if(q.fasImmune)continue;this.dealDamage(q,130)}}return this.emit(!0),!0}callWave(){if(this.status!=="running"&&this.status!=="prep")return!1;if(this.gapT<=0||this.spawnQueue.length>0)return!1;let Q=Math.floor(Math.max(0,this.gapT)*iw);if(Q>0){this.il2+=Q;this.floatFeedback(this.path[0],`+${this.hooks.fmt(Q)} IL-2`,"#f1d184");}return this.gapT=0,this.startWave(this.wave+1),this.wave !== 3 && (!this.guidedOpening || this.wave !== 1) && this.hooks.onToast("waveCalled"),this.emit(!0),!0}deploy(Q,J){if(this.status==="victory"||this.status==="defeat")return!1;if(this.towers.find((U)=>U.slot===Q))return!1;if(!this.level.towers.includes(J))return this.hooks.onToast("towerLocked"),!1;let B=n5[J].tiers[0].cost;if(this.il2<B)return this.hooks.onToast("notEnough"),!1;return this.il2-=B,this.towers.push({slot:Q,kind:J,tier:1,x:this.slotPos[Q].x,y:this.slotPos[Q].y,invested:B,cd:0,fireT:1,targetId:null,disabledT:0,angle:0}),this.rings.push({x:this.slotPos[Q].x,y:this.slotPos[Q].y,r:6,maxR:54,life:0.5,color:U$[J].glow}),this.armedKind=null,this.selectedSlot=null,o0.deploy(),this.emit(!0),!0}upgrade(Q){let J=this.towers.find((B)=>B.slot===Q);if(!J||J.tier>=3)return!1;let q=n5[J.kind].tiers[J.tier].up;if(this.il2<q)return this.hooks.onToast("notEnough"),!1;return this.il2-=q,J.invested+=q,J.tier+=1,this.rings.push({x:J.x,y:J.y,r:8,maxR:64,life:0.5,color:U$[J.kind].glow}),o0.upgrade(),this.emit(!0),!0}sell(Q){let J=this.towers.findIndex((B)=>B.slot===Q);if(J<0)return!1;let q=this.towers[J];return this.il2+=Math.floor(q.invested*wG),this.towers.splice(J,1),this.selectedSlot=null,this.hooks.onToast("soldTower"),o0.sell(),this.emit(!0),!0}posAt(distance, lane = 0) { const route = this.routes[lane]; return pointOnVessel(route.path, route.cumulative, distance); }
+}arm(Q){this.armedKind=Q,this.emit(!0)}ability(Q){if(this.abilityCd[Q]>0)return!1;if(this.status!=="running"&&this.status!=="prep")return!1;if(this.abilityCd[Q]=B$[Q].cooldown,o0.ability(),Q==="aire"){let J=this.enemies.filter((q)=>q.hpFrac<=0.35).sort((q,B)=>q.hp-B.hp).slice(0,10);for(let q of J)this.rings.push({x:q.x,y:q.y,r:6,maxR:42,life:0.5,color:"rgba(70,192,138,0.8)"}),this.kill(q,!1);for(let q of this.enemies)q.cloaked=!1}else if(Q==="anergy"){this.anergyT=5;let J=this.path[this.path.length-1];this.rings.push({x:J.x,y:J.y,r:20,maxR:900,life:0.9,color:"rgba(98,198,192,0.5)"})}else if(Q==="faslStorm"){let J=this.path[this.path.length-1];this.rings.push({x:J.x,y:J.y,r:20,maxR:900,life:0.9,color:"rgba(229,72,77,0.55)"});for(let q of[...this.enemies]){if(q.fasImmune)continue;this.dealDamage(q,130)}}return this.emit(!0),!0}callWave(){if(this.status!=="running"&&this.status!=="prep")return!1;if(this.gapT<=0||this.spawnQueue.length>0||this.operation?.choosingResponse)return!1;let Q=Math.floor(Math.max(0,this.gapT)*iw);if(Q>0){this.il2+=Q;this.floatFeedback(this.path[0],`+${this.hooks.fmt(Q)} IL-2`,"#f1d184");}return this.gapT=0,this.startWave(this.wave+1),this.wave !== 3 && (!this.guidedOpening || this.wave !== 1) && this.hooks.onToast("waveCalled"),this.emit(!0),!0}deploy(Q,J){if(this.status==="victory"||this.status==="defeat")return!1;if(this.towers.find((U)=>U.slot===Q))return!1;if(!this.level.towers.includes(J))return this.hooks.onToast("towerLocked"),!1;let B=n5[J].tiers[0].cost;if(this.il2<B)return this.hooks.onToast("notEnough"),!1;return this.il2-=B,this.towers.push({slot:Q,kind:J,tier:1,x:this.slotPos[Q].x,y:this.slotPos[Q].y,invested:B,cd:0,fireT:1,targetId:null,disabledT:0,angle:0}),this.rings.push({x:this.slotPos[Q].x,y:this.slotPos[Q].y,r:6,maxR:54,life:0.5,color:U$[J].glow}),this.armedKind=null,this.selectedSlot=null,o0.deploy(),this.emit(!0),!0}upgrade(Q){let J=this.towers.find((B)=>B.slot===Q);if(!J||J.tier>=3)return!1;let q=n5[J.kind].tiers[J.tier].up;if(this.il2<q)return this.hooks.onToast("notEnough"),!1;return this.il2-=q,J.invested+=q,J.tier+=1,this.rings.push({x:J.x,y:J.y,r:8,maxR:64,life:0.5,color:U$[J.kind].glow}),o0.upgrade(),this.emit(!0),!0}sell(Q){let J=this.towers.findIndex((B)=>B.slot===Q);if(J<0)return!1;let q=this.towers[J];return this.il2+=Math.floor(q.invested*wG),this.towers.splice(J,1),this.selectedSlot=null,this.hooks.onToast("soldTower"),o0.sell(),this.emit(!0),!0}posAt(distance, lane = 0) { const route = this.routes[lane]; return pointOnVessel(route.path, route.cumulative, distance); }
 dirAt(Q,lane=0){let J=this.posAt(Q-6,lane),q=this.posAt(Q+6,lane),B=q.x-J.x,U=q.y-J.y,G=Math.hypot(B,U)||1;return{x:B/G,y:U/G}}tick(Q){if(this.status==="paused"||this.status==="victory"||this.status==="defeat"){if(this.snapT+=Q,this.snapT>0.15)this.emit();return}if(this.slowMoT>0)this.slowMoT-=Q,this.timeScale=0.35+0.65*(1-Math.max(0,this.slowMoT)/0.9);else this.timeScale=1;let J=Q*this.speed*this.timeScale;
 this.arcade.tick(Q, this.status === "running" && !this.cleared ? () => {
   const x = this.field.width * (.22 + Math.random() * .56);
@@ -6932,17 +7019,35 @@ this.arcade.tick(Q, this.status === "running" && !this.cleared ? () => {
   return this.toWorld(this.camera.inverse({ x, y }));
 } : null);
 for(let q of this.erythrocytes){if(q.x+=q.vx*Q,q.y+=q.vy*Q,q.x<-30)q.x=i5+30;if(q.x>i5+30)q.x=-30;if(q.y<-30)q.y=o5+30;if(q.y>o5+30)q.y=-30}for(let q of this.motes)if(q.t+=q.sp*Q*this.speed,q.t>1)q.t-=1;if(this.gapT>0){
-  const waitingForPlacement = this.openingAvailable ||
+  const waitingForPlacement = this.openingAvailable || this.operation?.choosingResponse ||
     (this.guidedOpening && this.wave === 0 && !this.hintDismissed && this.towers.length === 0);
   if (!waitingForPlacement && (this.gapT -= J) <= 0) this.startWave(this.wave + 1);
 }else{
-  this.waveAge += J;if(this.spawnQueue.length>0){this.waveClock+=J;while(this.spawnQueue.length>0&&this.spawnQueue[0].time<=this.waveClock){let q=this.spawnQueue.shift();if(q)this.spawn(q.kind,q.route,q.mutant)}}if(this.spawnQueue.length===0&&this.enemies.length===0&&this.wave>0&&!this.cleared)this.waveCleared()}if(this.combo>0){if(this.comboTimer-=J,this.comboTimer<=0)this.combo=0}for(let q of Object.keys(this.abilityCd))if(this.abilityCd[q]>0)this.abilityCd[q]=Math.max(0,this.abilityCd[q]-J);if(this.anergyT>0)this.anergyT-=J;if(this.hitFlash>0)this.hitFlash-=Q*3;if(this.bossBanner){if(this.bossBanner.t-=Q,this.bossBanner.t<=0)this.bossBanner=null}this.tregDisabled=this.enemies.some((q)=>q.kind==="ipex"),this.updateEnemies(J),this.updateTowers(J),this.updateBolts(J);for(let q of this.particles)if(q.life-=Q,q.x+=q.vx*Q,q.y+=q.vy*Q,q.kind==="text")q.vy-=26*Q;this.particles=this.particles.filter((q)=>q.life>0);for(let q of this.tracers)q.life-=Q*6;this.tracers=this.tracers.filter((q)=>q.life>0);for(let q of this.rings)q.life-=Q,q.r+=(q.maxR-q.r)*Math.min(1,Q*7);if(this.rings=this.rings.filter((q)=>q.life>0),this.snapT+=Q,this.snapT>0.12)this.emit()}startWave(Q){if(Q>=3&&this.routes.length===1)this.openBranches();this.wave=Q,this.waveAge=0,this.waveClock=0,this.gapT=0,this.cleared=!1;let J=this.level.mode==="campaign"?this.level.waves?.[Q-1]:pw(Q);if(this.spawnQueue=[],J){for(let q of J.entries){let B=xq[q.kind].gap,U=Hk[q.kind]??0;for(let G=0;G<q.count;G++)this.spawnQueue.push({kind:q.kind,time:U+G*B})}if(Q % 5 === 0) {
+  if (this.operation) this.il2 += J * operationWaveBudget;
+  this.waveAge += J;if(this.spawnQueue.length>0){this.waveClock+=J;while(this.spawnQueue.length>0&&this.spawnQueue[0].time<=this.waveClock){let q=this.spawnQueue.shift();if(q)this.spawn(q.kind,q.route,q.mutant)}}if(this.spawnQueue.length===0&&this.enemies.length===0&&this.wave>0&&!this.cleared)this.waveCleared()}if(this.combo>0){if(this.comboTimer-=J,this.comboTimer<=0)this.combo=0}for(let q of Object.keys(this.abilityCd))if(this.abilityCd[q]>0)this.abilityCd[q]=Math.max(0,this.abilityCd[q]-J);if(this.anergyT>0)this.anergyT-=J;if(this.hitFlash>0)this.hitFlash-=Q*3;if(this.bossBanner){if(this.bossBanner.t-=Q,this.bossBanner.t<=0)this.bossBanner=null}this.tregDisabled=this.enemies.some((q)=>q.kind==="ipex"),this.updateEnemies(J),this.updateTowers(J),this.updateBolts(J);for(let q of this.particles)if(q.life-=Q,q.x+=q.vx*Q,q.y+=q.vy*Q,q.kind==="text")q.vy-=26*Q;this.particles=this.particles.filter((q)=>q.life>0);for(let q of this.tracers)q.life-=Q*6;this.tracers=this.tracers.filter((q)=>q.life>0);for(let q of this.rings)q.life-=Q,q.r+=(q.maxR-q.r)*Math.min(1,Q*7);if(this.rings=this.rings.filter((q)=>q.life>0),this.snapT+=Q,this.snapT>0.12)this.emit()}startWave(Q){
+if (this.operation) {
+  const program = operationWaves[Q - 1];
+  if (!program) return;
+  this.wave = Q;
+  this.waveAge = this.waveClock = this.gapT = 0;
+  this.cleared = false;
+  this.spawnQueue = program.flatMap(([time, route, kind, count]) =>
+    Array.from({ length: count }, (_, index) => ({ kind, route, time: time + index * xq[kind].gap, mutant: kind === "maelstrom" })))
+    .sort((a, b) => a.time - b.time);
+  this.status = "running";
+  this.hooks.onToast("operationStage");
+  o0.waveStart();
+  this.emit(true);
+  return;
+}
+if(Q>=3&&this.routes.length===1)this.openBranches();this.wave=Q,this.waveAge=0,this.waveClock=0,this.gapT=0,this.cleared=!1;let J=this.level.mode==="campaign"?this.level.waves?.[Q-1]:pw(Q);if(this.spawnQueue=[],J){for(let q of J.entries){let B=xq[q.kind].gap,U=Hk[q.kind]??0;for(let G=0;G<q.count;G++)this.spawnQueue.push({kind:q.kind,time:U+G*B})}if(Q % 5 === 0) {
   const boss = this.spawnQueue.find((unit)=>unit.kind==="maelstrom");
   if(boss) boss.mutant=true;
   else this.spawnQueue.push({kind:"maelstrom",time:9,mutant:true});
 }
 this.spawnQueue.sort((q,B)=>q.time-B.time);this.spawnQueue.forEach((unit,i)=>{unit.route=unit.mutant?0:i%this.routes.length})}this.status="running",o0.waveStart(),this.emit(!0)}waveCleared(){if(this.ended||this.cleared)return;this.cleared=!0;
-  const laneAllowance = this.routes.length > 1 ? 18 : 0;
+  const pastLastDispatch = this.operation ? operationWaves[this.wave - 1].at(-1)[0] : 0;
+  const laneAllowance = (this.routes.length > 1 ? 18 : 0) + pastLastDispatch;
   this.speedBonus = Math.max(0, Math.ceil(70 + 5 * Math.min(this.wave, 10) + laneAllowance - this.waveAge)) * 5;
   this.speedTotal += this.speedBonus;
   if (this.arcade.buffs.sustain) this.integrity = Math.min(ow, this.integrity + 4 * this.arcade.buffs.sustain);
@@ -6952,10 +7057,22 @@ this.spawnQueue.sort((q,B)=>q.time-B.time);this.spawnQueue.forEach((unit,i)=>{un
   this.score += this.speedBonus;
   if (this.speedBonus) this.hooks.onToast("speed", this.speedBonus);
 let Q=this.level.mode==="endless";const reward=Math.floor(XP(this.wave,Q)*this.level.rewardScale);this.il2+=reward;this.floatFeedback(this.path.at(-1),`+${this.hooks.fmt(reward)} IL-2`,"#f1d184");this.score+=(Q?100:60)*this.wave,o0.waveClear();let J=this.path[this.path.length-1];if(this.rings.push({x:J.x,y:J.y,r:10,maxR:140,life:0.7,color:"rgba(228,176,74,0.5)"}),!Q&&this.wave>=this.waveTotal){this.victory();return}this.gapT=rw;
+  if (this.operation && this.wave === 2) this.openOperationBranch();
+  if (this.operation && this.wave === 3) {
+    this.operation.choosingResponse = true;
+    this.status = "prep";
+    this.emit(true);
+    return;
+  }
   if (this.wave === 1 && this.openingPlan) {
     this.openingSummary = { integrity: Math.floor(this.integrity), il2: Math.floor(this.il2),
       production: Math.round(this.openingProduction) };
-    formationRecord(this.openingPlan, this.openingSummary);
+    formationRecord(this.openingPlan, this.openingSummary, !!this.operation);
+    this.status = "prep";
+    this.emit(true);
+    return;
+  }
+  if (this.operation && this.wave !== 4) {
     this.status = "prep";
     this.emit(true);
     return;
@@ -6964,9 +7081,19 @@ let Q=this.level.mode==="endless";const reward=Math.floor(XP(this.wave,Q)*this.l
   this.status = "lab";
   this.emit(true);
 }
-spawn(Q,lane=0,mutant=false){const entry=this.routes[lane].path[0];let J=xq[Q],q=1+(this.level.hpScale-1)*Math.min(1,(this.wave-1)/5),B=PG(this.wave,this.level.mode==="endless")*q,U=mutant?Math.min(J.hp*B,115+this.wave*25):J.hp*B,G={id:this.nextId++,kind:Q,hp:U,maxHp:U,hpFrac:1,dist:0,lane,mutant,shield:mutant,x:entry.x,y:entry.y,radius:J.radius,leak:J.leak,reward:J.reward,speed:J.speed*(mutant ? .8 : 1),seed:Math.random()*10,lat:(Math.random()-0.5)*26,slowAdd:0,markT:0,markSlow:0,markDps:0,exhausted:!1,slowed:!1,cloaked:this.level.id==="dermis"&&Math.random()<0.45&&(Q==="antibody"||Q==="cd8"),apcMul:1,boss:J.boss??!1,fasImmune:J.fasImmune??!1,emitT:4,phase2:!1,flareT:12};if(J.boss)this.bossBanner={title:this.hooks.enemyName(Q),sub:this.hooks.enemyDesc(Q),t:3.2},this.slowMoT=0.9,this.timeScale=0.35,o0.bossSpawn(),this.shake(6,0.4);this.enemies.push(G)}updateEnemies(Q){let J=this.path[this.path.length-1];for(let q of this.enemies){if(q.slowAdd=0,q.exhausted=!1,q.slowed=!1,q.apcMul=1,q.markT>0)q.markT-=Q;for(let F of this.enemies){if(F.kind!=="apc"||F===q)continue;if(Math.hypot(F.x-q.x,F.y-q.y)<=ew){q.apcMul=ZP,q.hp=Math.min(q.maxHp,q.hp+$P*Q);break}}for(let F of this.towers){if(F.kind!=="treg"||F.disabledT>0||this.tregDisabled)continue;let O=n5.treg.tiers[F.tier-1],N=1;for(let M of this.towers)if(M.kind==="il2"&&Math.hypot(M.x-F.x,M.y-F.y)<=n5.il2.tiers[M.tier-1].range){N=1.5;break}if(Math.hypot(F.x-q.x,F.y-q.y)<=O.range*(1+.15*this.arcade.buffs.reach)){if(q.slowAdd=Math.max(q.slowAdd,O.slow*N),q.slowed=!0,q.cloaked)q.cloaked=!1}}if(q.markT>0){if(q.slowAdd=Math.max(q.slowAdd,q.markSlow),q.markDps>0&&!q.shield){if(q.hp-=q.markDps*Q,q.hpFrac=Math.max(0,q.hp/q.maxHp),q.hp<=0){this.kill(q,!0);continue}}}let B=Math.min(0.8,q.slowAdd),U=q.speed*(1-B)*(this.arcade.freeze>0?.15:1)*(this.anergyT>0?0.35:1)*q.apcMul;q.dist+=U*Q;let G=this.posAt(q.dist,q.lane),K=this.dirAt(q.dist,q.lane);if(q.x=G.x+-K.y*q.lat,q.y=G.y+K.x*q.lat,q.hpFrac=q.hp/q.maxHp,q.dist>=this.routes[q.lane].length-6){if(this.floatFeedback(J,`−${this.hooks.fmt(Math.min(this.integrity,q.leak))}`,"#ffab98"),this.integrity-=q.leak,this.arcade.damage(),this.arcade.burst(J.x,J.y,"#f6a4a8"),this.hitFlash=1,this.shake(7,0.35),o0.leak(),q.hp=-1,this.rings.push({x:J.x,y:J.y,r:8,maxR:90,life:0.6,color:"rgba(229,72,77,0.7)"}),this.integrity<=0){this.integrity=0,this.defeat();return}continue}if(q.kind==="plasma"||q.kind==="alps"||q.kind==="aps1"||q.kind==="maelstrom"&&(!q.mutant||this.wave>=10)){if(q.emitT-=Q,q.emitT<=0){if(q.emitT=q.kind==="plasma"?4:q.kind==="alps"?4:q.kind==="aps1"?5:3,q.kind==="plasma")this.spawnAt("antibody",q.dist,!1,1,q.lane);if(q.kind==="alps")this.spawnAt("cd4",q.dist,!1,0.45,q.lane);if(q.kind==="aps1")for(let F=0;F<5;F++)this.spawnAt("antibody",Math.max(0,q.dist-F*12),!0,1,q.lane);if(q.kind==="maelstrom"){for(let F=0;F<6;F++)this.spawnAt("antibody",Math.max(0,q.dist-F*10),!1,1,q.lane);if(q.phase2)this.spawnAt("cd8",q.dist,!1,1,q.lane),this.spawnAt("cd8",q.dist,!1,1,q.lane)}}if(q.kind==="maelstrom"){if(!q.phase2&&q.hpFrac<=0.5){q.phase2=!0;this.hooks.onToast("mutation")};if(q.flareT-=Q,q.flareT<=0){q.flareT=q.phase2?9:12;let F=this.towers.filter((O)=>O.kind==="ctla4"||O.kind==="pd1");if(F.length>0){let O=F[Math.floor(Math.random()*F.length)];O.disabledT=6,this.rings.push({x:O.x,y:O.y,r:8,maxR:70,life:0.6,color:"rgba(229,72,77,0.8)"}),this.shake(5,0.3),o0.hit()}}}}}this.enemies=this.enemies.filter((q)=>q.hp>0)}spawnAt(Q,J,q,B=1,lane=0){let U=xq[Q],G=1+(this.level.hpScale-1)*Math.min(1,(this.wave-1)/5),K=PG(this.wave,this.level.mode==="endless")*G,F=U.hp*K*B,O=this.posAt(J,lane);this.enemies.push({id:this.nextId++,kind:Q,hp:F,maxHp:F,hpFrac:1,dist:J,lane,x:O.x,y:O.y,radius:U.radius,leak:U.leak,reward:U.reward,speed:U.speed,seed:Math.random()*10,lat:(Math.random()-0.5)*26,slowAdd:0,markT:0,markSlow:0,markDps:0,exhausted:!1,slowed:!1,cloaked:q,apcMul:1,boss:!1,fasImmune:!1,emitT:4,phase2:!1,flareT:12})}updateTowers(Q){let J=[...this.enemies].sort((q,B)=>B.dist-q.dist);for(let q of this.towers){if(q.disabledT>0)q.disabledT-=Q;q.fireT+=Q;let B=n5[q.kind].tiers[q.tier-1],U=q.disabledT>0;if(q.kind==="il2"){if(!U){if(this.il2+=B.prod*Q*(1+.2*this.arcade.buffs.regen),this.wave===1&&(this.openingProduction+=B.prod*Q*(1+.2*this.arcade.buffs.regen)),Math.random()<Q*1.2)this.particles.push({x:q.x+(Math.random()-0.5)*14,y:q.y+(Math.random()-0.5)*14,vx:(Math.random()-0.5)*8,vy:-18-Math.random()*10,life:0.8,maxLife:0.8,r:1.6,color:"rgba(228,176,74,0.8)",kind:"mote"})}continue}if(q.kind==="treg"||U)continue;if(q.kind==="ctla4"){if(q.cd-=Q,q.cd<=0){let G=J.find((K)=>!K.cloaked&&Math.hypot(K.x-q.x,K.y-q.y)<=(B.range*(1+.15*this.arcade.buffs.reach)));if(G)q.cd=B.rate,q.angle=Math.atan2(G.y-q.y,G.x-q.x),this.bolts.push({x:q.x,y:q.y,targetId:G.id,speed:430,life:2,slow:B.slow,dps:B.dmg})}}else if(q.kind==="pd1"){let G=this.enemies.find((K)=>K.id===q.targetId&&!K.cloaked);if(!G||Math.hypot(G.x-q.x,G.y-q.y)>(B.range*(1+.15*this.arcade.buffs.reach)))G=J.find((K)=>!K.cloaked&&Math.hypot(K.x-q.x,K.y-q.y)<=(B.range*(1+.15*this.arcade.buffs.reach)))??null,q.targetId=G?.id??null;if(G)q.angle=Math.atan2(G.y-q.y,G.x-q.x),G.exhausted=!0,G.slowAdd=Math.max(G.slowAdd,B.slow),this.dealDamage(G,B.dmg*Q,!0)}else if(q.kind==="fasl"){if(q.cd-=Q,q.cd<=0){let G,K=-1;for(let F of J){if(F.cloaked||F.fasImmune)continue;if(Math.hypot(F.x-q.x,F.y-q.y)>(B.range*(1+.15*this.arcade.buffs.reach)))continue;if(F.hp>K)K=F.hp,G=F}if(G)q.cd=B.rate,q.fireT=0,q.angle=Math.atan2(G.y-q.y,G.x-q.x),this.tracers.push({x1:q.x,y1:q.y,x2:G.x,y2:G.y,life:1}),this.rings.push({x:G.x,y:G.y,r:4,maxR:26,life:0.3,color:"rgba(242,212,128,0.9)"}),this.dealDamage(G,B.dmg)}}}}updateBolts(Q){for(let J of this.bolts){if(J.life-=Q,J.life<=0){J.speed=-1;continue}let q=this.enemies.find((K)=>K.id===J.targetId);if(!q){J.speed=-1;continue}let B=q.x-J.x,U=q.y-J.y,G=Math.hypot(B,U);if(G<q.radius+5){
+spawn(Q,lane=0,mutant=false){const entry=this.routes[lane].path[0];let J=xq[Q],q=1+(this.level.hpScale-1)*Math.min(1,(this.wave-1)/5),B=PG(this.wave,this.level.mode==="endless")*q,U=mutant?Math.min(J.hp*B,115+this.wave*25):J.hp*B,G={id:this.nextId++,kind:Q,hp:U,maxHp:U,hpFrac:1,dist:0,lane,mutant,shield:mutant,x:entry.x,y:entry.y,radius:J.radius,leak:J.leak,reward:J.reward,speed:J.speed*(mutant ? (this.operation ? .96 : .8) : 1),seed:Math.random()*10,lat:(Math.random()-0.5)*26,slowAdd:0,markT:0,markSlow:0,markDps:0,exhausted:!1,slowed:!1,cloaked:this.level.id==="dermis"&&Math.random()<0.45&&(Q==="antibody"||Q==="cd8"),apcMul:1,boss:J.boss??!1,fasImmune:J.fasImmune??!1,emitT:4,phase2:!1,flareT:12};if(J.boss)this.bossBanner={title:this.hooks.enemyName(Q),sub:this.hooks.enemyDesc(Q),t:3.2},this.slowMoT=0.9,this.timeScale=0.35,o0.bossSpawn(),this.shake(6,0.4);this.enemies.push(G)}updateEnemies(Q){let J=this.path[this.path.length-1];for(let q of this.enemies){if(q.slowAdd=0,q.exhausted=!1,q.slowed=!1,q.apcMul=1,q.markT>0)q.markT-=Q;for(let F of this.enemies){if(F.kind!=="apc"||F===q)continue;if(Math.hypot(F.x-q.x,F.y-q.y)<=ew){q.apcMul=ZP,q.hp=Math.min(q.maxHp,q.hp+$P*Q);break}}for(let F of this.towers){if(F.kind!=="treg"||F.disabledT>0||this.tregDisabled)continue;let O=n5.treg.tiers[F.tier-1],N=1;for(let M of this.towers)if(M.kind==="il2"&&Math.hypot(M.x-F.x,M.y-F.y)<=n5.il2.tiers[M.tier-1].range){N=1.5;break}if(Math.hypot(F.x-q.x,F.y-q.y)<=O.range*(1+.15*this.arcade.buffs.reach)*this.operationRange(F)){if(q.slowAdd=Math.max(q.slowAdd,O.slow*N),q.slowed=!0,q.cloaked)q.cloaked=!1}}if(q.markT>0){if(q.slowAdd=Math.max(q.slowAdd,q.markSlow),q.markDps>0&&!q.shield){if(q.hp-=q.markDps*Q,q.hpFrac=Math.max(0,q.hp/q.maxHp),q.hp<=0){this.kill(q,!0);continue}}}let B=Math.min(0.8,q.slowAdd),U=q.speed*(1-B)*(this.arcade.freeze>0?.15:1)*(this.anergyT>0?0.35:1)*q.apcMul;q.dist+=U*Q;let G=this.posAt(q.dist,q.lane),K=this.dirAt(q.dist,q.lane);if(q.x=G.x+-K.y*q.lat,q.y=G.y+K.x*q.lat,q.hpFrac=q.hp/q.maxHp,q.dist>=this.routes[q.lane].length-6){
+if (this.operation && q.lane === 1) this.operation.damage += Math.min(this.integrity, q.leak);
+if(this.floatFeedback(J,`−${this.hooks.fmt(Math.min(this.integrity,q.leak))}`,"#ffab98"),this.integrity-=q.leak,this.arcade.damage(),this.arcade.burst(J.x,J.y,"#f6a4a8"),this.hitFlash=1,this.shake(7,0.35),o0.leak(),q.hp=-1,this.rings.push({x:J.x,y:J.y,r:8,maxR:90,life:0.6,color:"rgba(229,72,77,0.7)"}),this.integrity<=0){this.integrity=0,this.defeat();return}continue}if(q.kind==="plasma"||q.kind==="alps"||q.kind==="aps1"||q.kind==="maelstrom"&&(!q.mutant||this.wave>=10)){if(q.emitT-=Q,q.emitT<=0){if(q.emitT=q.kind==="plasma"?4:q.kind==="alps"?4:q.kind==="aps1"?5:3,q.kind==="plasma")this.spawnAt("antibody",q.dist,!1,1,q.lane);if(q.kind==="alps")this.spawnAt("cd4",q.dist,!1,0.45,q.lane);if(q.kind==="aps1")for(let F=0;F<5;F++)this.spawnAt("antibody",Math.max(0,q.dist-F*12),!0,1,q.lane);if(q.kind==="maelstrom"){for(let F=0;F<6;F++)this.spawnAt("antibody",Math.max(0,q.dist-F*10),!1,1,q.lane);if(q.phase2)this.spawnAt("cd8",q.dist,!1,1,q.lane),this.spawnAt("cd8",q.dist,!1,1,q.lane)}}if(q.kind==="maelstrom"){if(!q.phase2&&q.hpFrac<=0.5){q.phase2=!0;this.hooks.onToast("mutation")};if(q.flareT-=Q,q.flareT<=0){q.flareT=q.phase2?9:12;let F=this.towers.filter((O)=>O.kind==="ctla4"||O.kind==="pd1");if(F.length>0){let O=F[Math.floor(Math.random()*F.length)];O.disabledT=6,this.rings.push({x:O.x,y:O.y,r:8,maxR:70,life:0.6,color:"rgba(229,72,77,0.8)"}),this.shake(5,0.3),o0.hit()}}}}}this.enemies=this.enemies.filter((q)=>q.hp>0)}spawnAt(Q,J,q,B=1,lane=0){let U=xq[Q],G=1+(this.level.hpScale-1)*Math.min(1,(this.wave-1)/5),K=PG(this.wave,this.level.mode==="endless")*G,F=U.hp*K*B,O=this.posAt(J,lane);this.enemies.push({id:this.nextId++,kind:Q,hp:F,maxHp:F,hpFrac:1,dist:J,lane,x:O.x,y:O.y,radius:U.radius,leak:U.leak,reward:U.reward,speed:U.speed,seed:Math.random()*10,lat:(Math.random()-0.5)*26,slowAdd:0,markT:0,markSlow:0,markDps:0,exhausted:!1,slowed:!1,cloaked:q,apcMul:1,boss:!1,fasImmune:!1,emitT:4,phase2:!1,flareT:12})}updateTowers(Q){let J=[...this.enemies].sort((q,B)=>B.dist-q.dist);for(let q of this.towers){if(q.disabledT>0)q.disabledT-=Q;q.fireT+=Q;let B=n5[q.kind].tiers[q.tier-1],U=q.disabledT>0;if(q.kind==="il2"){
+if (!U && (!this.operation || (this.status === "running" && !this.cleared))) {
+const production = B.prod * Q * (1 + .2 * this.arcade.buffs.regen) * (this.operation ? operationCoreOutput : 1);
+this.il2 += production;
+if (this.wave === 1) this.openingProduction += production;
+if (Math.random()<Q*1.2)this.particles.push({x:q.x+(Math.random()-0.5)*14,y:q.y+(Math.random()-0.5)*14,vx:(Math.random()-0.5)*8,vy:-18-Math.random()*10,life:0.8,maxLife:0.8,r:1.6,color:"rgba(228,176,74,0.8)",kind:"mote"})}continue}if(q.kind==="treg"||U)continue;if(q.kind==="ctla4"){if(q.cd-=Q,q.cd<=0){let G=J.find((K)=>!K.cloaked&&Math.hypot(K.x-q.x,K.y-q.y)<=(B.range*(1+.15*this.arcade.buffs.reach)*this.operationRange(q)));if(G)q.cd=B.rate,q.angle=Math.atan2(G.y-q.y,G.x-q.x),this.bolts.push({x:q.x,y:q.y,targetId:G.id,speed:430,life:2,slow:B.slow,dps:B.dmg})}}else if(q.kind==="pd1"){let G=this.enemies.find((K)=>K.id===q.targetId&&!K.cloaked);if(!G||Math.hypot(G.x-q.x,G.y-q.y)>(B.range*(1+.15*this.arcade.buffs.reach)*this.operationRange(q)))G=J.find((K)=>!K.cloaked&&Math.hypot(K.x-q.x,K.y-q.y)<=(B.range*(1+.15*this.arcade.buffs.reach)*this.operationRange(q)))??null,q.targetId=G?.id??null;if(G)q.angle=Math.atan2(G.y-q.y,G.x-q.x),G.exhausted=!0,G.slowAdd=Math.max(G.slowAdd,B.slow),this.dealDamage(G,B.dmg*Q,!0)}else if(q.kind==="fasl"){if(q.cd-=Q,q.cd<=0){let G,K=-1;for(let F of J){if(F.cloaked||F.fasImmune)continue;if(Math.hypot(F.x-q.x,F.y-q.y)>(B.range*(1+.15*this.arcade.buffs.reach)*this.operationRange(q)))continue;if(F.hp>K)K=F.hp,G=F}if(G)q.cd=B.rate,q.fireT=0,q.angle=Math.atan2(G.y-q.y,G.x-q.x),this.tracers.push({x1:q.x,y1:q.y,x2:G.x,y2:G.y,life:1}),this.rings.push({x:G.x,y:G.y,r:4,maxR:26,life:0.3,color:"rgba(242,212,128,0.9)"}),this.dealDamage(G,B.dmg)}}}}updateBolts(Q){for(let J of this.bolts){if(J.life-=Q,J.life<=0){J.speed=-1;continue}let q=this.enemies.find((K)=>K.id===J.targetId);if(!q){J.speed=-1;continue}let B=q.x-J.x,U=q.y-J.y,G=Math.hypot(B,U);if(G<q.radius+5){
   if(q.shield&&q.slowed){q.shield=false;this.arcade.burst(q.x,q.y,"#ffe2a8");this.shake(4,.12)}
-  q.markT=tw,q.markSlow=J.slow,q.markDps=J.dps,q.cloaked=!1,this.rings.push({x:q.x,y:q.y,r:4,maxR:30,life:0.35,color:"rgba(180,142,173,0.8)"}),J.speed=-1;}else J.x+=B/G*J.speed*Q,J.y+=U/G*J.speed*Q}this.bolts=this.bolts.filter((J)=>J.speed>0)}dealDamage(Q,J,q=!1){if(Q.hp<=0||Q.shield)return;let B=J;if(Q.markT>0)B*=aw;if(Q.cloaked)B*=0.4;if(Q.cloaked=!1,Q.hp-=B,Q.hpFrac=Math.max(0,Q.hp/Q.maxHp),!q&&Math.random()<0.3)this.particles.push({x:Q.x+(Math.random()-0.5)*8,y:Q.y+(Math.random()-0.5)*8,vx:(Math.random()-0.5)*30,vy:(Math.random()-0.5)*30,life:0.3,maxLife:0.3,r:1.8,color:MP[Q.kind],kind:"spark"});if(Q.hp<=0)this.kill(Q,!0)}kill(Q,J){if(Q.hp>0)Q.hp=0;const arcadeMultiplier=this.arcade.success();this.kills+=1,this.combo+=1,this.comboTimer=nw,this.bestCombo=Math.max(this.bestCombo,this.combo);let q=QP(this.combo);if(J){let U=Math.floor(Q.reward*q*this.level.rewardScale);if(this.il2+=U,this.score+=Math.floor(Q.reward*3*q*this.level.rewardScale*arcadeMultiplier),Q.reward>=6)this.particles.push({x:Q.x,y:Q.y-Q.radius-8,vx:0,vy:-30,life:0.9,maxLife:0.9,r:0,color:"#e4b04a",kind:"text",text:`+${this.hooks.fmt(U)} IL-2`});if(this.combo>0&&this.combo%5===0)this.hooks.onToast("combo",this.combo),o0.combo(this.combo),this.particles.push({x:Q.x,y:Q.y-Q.radius-26,vx:0,vy:-20,life:1.1,maxLife:1.1,r:0,color:"#46c08a",kind:"text",text:`×${this.hooks.fmt(this.combo)}`})}let B=Math.max(4,Math.floor(Q.radius/3.5));for(let U=0;U<B;U++){let G=U/B*Math.PI*2+Math.random(),K=25+Math.random()*55;this.particles.push({x:Q.x,y:Q.y,vx:Math.cos(G)*K,vy:Math.sin(G)*K,life:0.55+Math.random()*0.3,maxLife:0.85,r:2+Math.random()*(Q.boss?5:3),color:MP[Q.kind],kind:"bleb"})}if(Q.boss)this.arcade.burst(Q.x,Q.y,"#f7b280"),o0.bossKill(),this.slowMoT=0.7,this.timeScale=0.4,this.shake(9,0.5),this.rings.push({x:Q.x,y:Q.y,r:10,maxR:240,life:1,color:"rgba(229,72,77,0.8)"});else o0.kill();if(Q.kind==="bcell")for(let U=0;U<3;U++)this.spawnAt("antibody",Math.max(0,Q.dist-U*6),!1,1,Q.lane);this.enemies=this.enemies.filter((U)=>U!==Q)}shake(Q){if(this.compactEffects.matches&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;this.shakeMag=Math.max(this.shakeMag,Math.min(5,Q)),this.shakeT=.12}victory(){if(this.ended)return;this.ended=!0,this.status="victory",this.score+=Math.floor(this.integrity*30),toleranceAudio.setAmbience(),o0.victory(),this.emit(!0),this.hooks.onEnd(this.result(!0))}defeat(){if(this.ended)return;this.ended=!0,this.status="defeat",toleranceAudio.setAmbience(),o0.defeat(),this.emit(!0),this.hooks.onEnd(this.result(!1))}result(Q){return{levelId:this.level.id,mode:this.level.mode,victory:Q,wave:this.wave,kills:this.kills,score:this.score,speedTotal:this.speedTotal,elapsed:this.elapsed,bestCombo:this.bestCombo,integrity:Math.max(0,Math.round(this.integrity)),stars:Q?this.integrity>=85?3:this.integrity>=55?2:1:0}}toWorld(point) {
+  q.markT=tw,q.markSlow=J.slow,q.markDps=J.dps,q.cloaked=!1,this.rings.push({x:q.x,y:q.y,r:4,maxR:30,life:0.35,color:"rgba(180,142,173,0.8)"}),J.speed=-1;}else J.x+=B/G*J.speed*Q,J.y+=U/G*J.speed*Q}this.bolts=this.bolts.filter((J)=>J.speed>0)}dealDamage(Q,J,q=!1){if(Q.hp<=0||Q.shield)return;let B=J;if(Q.markT>0)B*=aw;if(Q.cloaked)B*=0.4;if(Q.cloaked=!1,Q.hp-=B,Q.hpFrac=Math.max(0,Q.hp/Q.maxHp),!q&&Math.random()<0.3)this.particles.push({x:Q.x+(Math.random()-0.5)*8,y:Q.y+(Math.random()-0.5)*8,vx:(Math.random()-0.5)*30,vy:(Math.random()-0.5)*30,life:0.3,maxLife:0.3,r:1.8,color:MP[Q.kind],kind:"spark"});if(Q.hp<=0)this.kill(Q,!0)}kill(Q,J){if(Q.hp>0)Q.hp=0;
+if (this.operation && Q.lane === 1) this.operation.stopped++;
+const arcadeMultiplier=this.arcade.success();this.kills+=1,this.combo+=1,this.comboTimer=nw,this.bestCombo=Math.max(this.bestCombo,this.combo);let q=QP(this.combo);if(J){let U=Math.floor(Q.reward*q*this.level.rewardScale*(this.operation ? .55 : 1));if(this.il2+=U,this.score+=Math.floor(Q.reward*3*q*this.level.rewardScale*arcadeMultiplier),Q.reward>=6)this.particles.push({x:Q.x,y:Q.y-Q.radius-8,vx:0,vy:-30,life:0.9,maxLife:0.9,r:0,color:"#e4b04a",kind:"text",text:`+${this.hooks.fmt(U)} IL-2`});if(this.combo>0&&this.combo%5===0)this.hooks.onToast("combo",this.combo),o0.combo(this.combo),this.particles.push({x:Q.x,y:Q.y-Q.radius-26,vx:0,vy:-20,life:1.1,maxLife:1.1,r:0,color:"#46c08a",kind:"text",text:`×${this.hooks.fmt(this.combo)}`})}let B=Math.max(4,Math.floor(Q.radius/3.5));for(let U=0;U<B;U++){let G=U/B*Math.PI*2+Math.random(),K=25+Math.random()*55;this.particles.push({x:Q.x,y:Q.y,vx:Math.cos(G)*K,vy:Math.sin(G)*K,life:0.55+Math.random()*0.3,maxLife:0.85,r:2+Math.random()*(Q.boss?5:3),color:MP[Q.kind],kind:"bleb"})}if(Q.boss)this.arcade.burst(Q.x,Q.y,"#f7b280"),o0.bossKill(),this.slowMoT=0.7,this.timeScale=0.4,this.shake(9,0.5),this.rings.push({x:Q.x,y:Q.y,r:10,maxR:240,life:1,color:"rgba(229,72,77,0.8)"});else o0.kill();if(Q.kind==="bcell")for(let U=0;U<3;U++)this.spawnAt("antibody",Math.max(0,Q.dist-U*6),!1,1,Q.lane);this.enemies=this.enemies.filter((U)=>U!==Q)}shake(Q){if(this.compactEffects.matches&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;this.shakeMag=Math.max(this.shakeMag,Math.min(5,Q)),this.shakeT=.12}victory(){if(this.ended)return;this.ended=!0,this.status="victory",this.score+=Math.floor(this.integrity*30),toleranceAudio.setAmbience(),o0.victory(),this.emit(!0),this.hooks.onEnd(this.result(!0))}defeat(){if(this.ended)return;this.ended=!0,this.status="defeat",toleranceAudio.setAmbience(),o0.defeat(),this.emit(!0),this.hooks.onEnd(this.result(!1))}result(Q){return{levelId:this.operation ? "operation" : this.level.id,
+operation:this.operation ? { ...this.operation, opening: this.openingPlan, best: saveOperationRecord(Q ? Math.round(this.integrity) : undefined) } : null,mode:this.level.mode,victory:Q,wave:this.wave,kills:this.kills,score:this.score,speedTotal:this.speedTotal,elapsed:this.elapsed,bestCombo:this.bestCombo,integrity:Math.max(0,Math.round(this.integrity)),stars:Q?this.integrity>=85?3:this.integrity>=55?2:1:0}}toWorld(point) {
   const { width, height, portrait, scale } = this.field;
   const dx = (point.x - width / 2) / scale;
   const dy = (point.y - height / 2) / scale;
@@ -7020,6 +7147,18 @@ ensureVesselLayer() {
   const left = (i5 - width) / 2, top = (o5 - height) / 2;
   ctx.translate(-left, -top);
   JP(ctx, this.routes, this.level.palette, width, height, left, top);
+  if (this.operation && this.routes[1]) {
+    const { path } = this.routes[1];
+    ctx.save();
+    ctx.strokeStyle = "#e7bb82a8";
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 12]);
+    ctx.beginPath();
+    ctx.moveTo(path[0].x, path[0].y);
+    for (const point of path) ctx.lineTo(point.x, point.y);
+    ctx.stroke();
+    ctx.restore();
+  }
   const tissue = this.path.at(-1);
   const vignette = ctx.createRadialGradient(tissue.x, tissue.y, 20, tissue.x, tissue.y, 130);
   vignette.addColorStop(0, "rgba(0,0,0,0.5)");
@@ -7075,7 +7214,7 @@ Q.restore()}}for(let N of this.towers){if(N.kind!=="pd1"||N.disabledT>0)continue
   return this.wave === 1 && this.cleared ? "next" : null;
 }
 dismissHint(){this.hintDismissed=!0,this.emit(!0)}debugSlots(){return this.slotPos.map((Q)=>({...Q}))}emit(Q=!1){if(!Q&&this.snapT<0.1)return;this.snapT=0;let J=this.selectedSlot!==null?this.towers.find((q)=>q.slot===this.selectedSlot):void 0;this.hooks.onSnapshot({status:this.status,il2:Math.floor(this.il2),integrity:Math.max(0,this.integrity),wave:this.wave,waveTotal:this.waveTotal,alive:this.enemies.length,nextWaveIn:this.gapT>0?this.gapT:0,combo:this.combo,speed:this.speed,kills:this.kills,score:this.score,bestCombo:this.bestCombo,elapsed:Math.floor(this.elapsed),speedBonus:this.speedBonus,arcadeCombo:this.arcade.chain,charge:this.arcade.charge,labChoices:this.labChoices,
-openingAvailable:this.openingAvailable,openingSummary:this.openingSummary,bossHealth:this.enemies.find((enemy)=>enemy.mutant&&enemy.hp>0)??null,selectedSlot:this.selectedSlot,armedKind:this.armedKind,towerPanel:J?{slot:J.slot,kind:J.kind,tier:J.tier,upCost:J.tier<3?n5[J.kind].tiers[J.tier].up:null,sellValue:Math.floor(J.invested*wG),disabled:J.disabledT>0||J.kind==="treg"&&this.tregDisabled}:null,abilities:Object.keys(this.abilityCd).map((q)=>({id:q,cd:this.abilityCd[q],cdMax:B$[q].cooldown})),bossBanner:this.bossBanner?{...this.bossBanner}:null,hint:this.currentHint(),anergy:this.anergyT>0})}}var MP={cd4:"#e5484d",cd8:"#d93840",bcell:"#c77d8a",antibody:"#e8927c",plasma:"#b85c4a",apc:"#e08a3c",ipex:"#a8b545",alps:"#8a6e8a",aps1:"#a88a9a",maelstrom:"#c43a5a"};function Uk(Q,J,q){let B=Q.createRadialGradient(J,q,0,J,q,16);B.addColorStop(0,"rgba(98,198,192,0.5)"),B.addColorStop(1,"rgba(0,0,0,0)"),Q.save(),Q.fillStyle=B,Q.beginPath(),Q.arc(J,q,16,0,Math.PI*2),Q.fill(),Q.restore()}var dq=s(A0(),1),Wk=1,Gk=1e6;var jG=0;function Kk(){return jG=(jG+1)%Number.MAX_SAFE_INTEGER,jG.toString()}var bG=new Map,OP=(Q)=>{if(bG.has(Q))return;let J=setTimeout(()=>{bG.delete(Q),eX({type:"REMOVE_TOAST",toastId:Q})},Gk);bG.set(Q,J)},Fk=(Q,J)=>{switch(J.type){case"ADD_TOAST":return{...Q,toasts:[J.toast,...Q.toasts].slice(0,Wk)};case"UPDATE_TOAST":return{...Q,toasts:Q.toasts.map((q)=>q.id===J.toast.id?{...q,...J.toast}:q)};case"DISMISS_TOAST":{let{toastId:q}=J;if(q)OP(q);else Q.toasts.forEach((B)=>{OP(B.id)});return{...Q,toasts:Q.toasts.map((B)=>B.id===q||q===void 0?{...B,open:!1}:B)}}case"REMOVE_TOAST":if(J.toastId===void 0)return{...Q,toasts:[]};return{...Q,toasts:Q.toasts.filter((q)=>q.id!==J.toastId)}}},mq=[],uq={toasts:[]};function eX(Q){uq=Fk(uq,Q),mq.forEach((J)=>{J(uq)})}function _k({...Q}){let J=Kk(),q=(U)=>eX({type:"UPDATE_TOAST",toast:{...U,id:J}}),B=()=>eX({type:"DISMISS_TOAST",toastId:J});return eX({type:"ADD_TOAST",toast:{...Q,id:J,open:!0,onOpenChange:(U)=>{if(!U)B()}}}),{id:J,dismiss:B,update:q}}function pq(){let[Q,J]=dq.useState(uq);return dq.useEffect(()=>{return mq.push(J),()=>{let q=mq.indexOf(J);if(q>-1)mq.splice(q,1)}},[Q]),{...Q,toast:_k,dismiss:(q)=>eX({type:"DISMISS_TOAST",toastId:q})}}const openingInstructions = {
+choosingResponse:this.operation?.choosingResponse,openingAvailable:this.openingAvailable,openingSummary:this.openingSummary,bossHealth:this.enemies.find((enemy)=>enemy.mutant&&enemy.hp>0)??null,selectedSlot:this.selectedSlot,armedKind:this.armedKind,towerPanel:J?{slot:J.slot,kind:J.kind,tier:J.tier,upCost:J.tier<3?n5[J.kind].tiers[J.tier].up:null,sellValue:Math.floor(J.invested*wG),disabled:J.disabledT>0||J.kind==="treg"&&this.tregDisabled}:null,abilities:Object.keys(this.abilityCd).map((q)=>({id:q,cd:this.abilityCd[q],cdMax:B$[q].cooldown})),bossBanner:this.bossBanner?{...this.bossBanner}:null,hint:this.currentHint(),anergy:this.anergyT>0})}}var MP={cd4:"#e5484d",cd8:"#d93840",bcell:"#c77d8a",antibody:"#e8927c",plasma:"#b85c4a",apc:"#e08a3c",ipex:"#a8b545",alps:"#8a6e8a",aps1:"#a88a9a",maelstrom:"#c43a5a"};function Uk(Q,J,q){let B=Q.createRadialGradient(J,q,0,J,q,16);B.addColorStop(0,"rgba(98,198,192,0.5)"),B.addColorStop(1,"rgba(0,0,0,0)"),Q.save(),Q.fillStyle=B,Q.beginPath(),Q.arc(J,q,16,0,Math.PI*2),Q.fill(),Q.restore()}var dq=s(A0(),1),Wk=1,Gk=1e6;var jG=0;function Kk(){return jG=(jG+1)%Number.MAX_SAFE_INTEGER,jG.toString()}var bG=new Map,OP=(Q)=>{if(bG.has(Q))return;let J=setTimeout(()=>{bG.delete(Q),eX({type:"REMOVE_TOAST",toastId:Q})},Gk);bG.set(Q,J)},Fk=(Q,J)=>{switch(J.type){case"ADD_TOAST":return{...Q,toasts:[J.toast,...Q.toasts].slice(0,Wk)};case"UPDATE_TOAST":return{...Q,toasts:Q.toasts.map((q)=>q.id===J.toast.id?{...q,...J.toast}:q)};case"DISMISS_TOAST":{let{toastId:q}=J;if(q)OP(q);else Q.toasts.forEach((B)=>{OP(B.id)});return{...Q,toasts:Q.toasts.map((B)=>B.id===q||q===void 0?{...B,open:!1}:B)}}case"REMOVE_TOAST":if(J.toastId===void 0)return{...Q,toasts:[]};return{...Q,toasts:Q.toasts.filter((q)=>q.id!==J.toastId)}}},mq=[],uq={toasts:[]};function eX(Q){uq=Fk(uq,Q),mq.forEach((J)=>{J(uq)})}function _k({...Q}){let J=Kk(),q=(U)=>eX({type:"UPDATE_TOAST",toast:{...U,id:J}}),B=()=>eX({type:"DISMISS_TOAST",toastId:J});return eX({type:"ADD_TOAST",toast:{...Q,id:J,open:!0,onOpenChange:(U)=>{if(!U)B()}}}),{id:J,dismiss:B,update:q}}function pq(){let[Q,J]=dq.useState(uq);return dq.useEffect(()=>{return mq.push(J),()=>{let q=mq.indexOf(J);if(q>-1)mq.splice(q,1)}},[Q]),{...Q,toast:_k,dismiss:(q)=>eX({type:"DISMISS_TOAST",toastId:q})}}const openingInstructions = {
   fa: { pause: "توقف نبرد", firstWave: "شروع موج اول", first: "CTLA-4 را انتخاب کن و روی یک گره کنار رگ بگذار.", place: "روی یکی از گره‌های کنار رگ بزن تا مدافع مستقر شود.", pair: "یک T تنظیمی کنار CTLA-4 بگذار تا مهاجمان مدت بیشتری در برد بمانند.", call: "آماده‌ای؟ موج اول را فراخوان و از بافت محافظت کن.", watch: "مهاجمان را در مسیر دنبال کن. وقتی وارد برد شوند، CTLA-4 خودکار عمل می‌کند.", next: "موج اول گذشت. با IL-2 تازه می‌توانی مدافع بگذاری یا ارتقا بدهی." },
   en: { pause: "Pause battle", firstWave: "Start the first wave", first: "Choose CTLA-4 and place it on a node beside the vessel.", place: "Tap a node beside the vessel to deploy the selected defender.", pair: "Place a regulatory T cell near CTLA-4 to keep invaders in range longer.", call: "Ready? Call the first wave and protect the tissue.", watch: "Follow the invaders. CTLA-4 acts automatically when they enter its range.", next: "The first wave is over. Spend the new IL-2 on a defender or an upgrade." },
   fr: { pause: "Mettre en pause", firstWave: "Lancer la première vague", first: "Choisis CTLA-4 et place-le sur un nœud au bord du vaisseau.", place: "Touche un nœud au bord du vaisseau pour déployer le défenseur choisi.", pair: "Place un lymphocyte T régulateur près de CTLA-4 pour garder les intrus à portée.", call: "Prêt ? Lance la première vague et protège le tissu.", watch: "Observe les intrus. CTLA-4 agit automatiquement dès qu’ils entrent dans sa zone.", next: "La première vague est passée. Utilise l’IL-2 reçu pour déployer ou améliorer un défenseur." },
@@ -7115,6 +7254,21 @@ function showToleranceResearchers(locale) {
   return Microscope.showResearchers({ locale, key: "tol-research-best", legacyScore: recorded,
     benchmarks: { pasteur: 8800, jenner: 5400, metchnikoff: 3100 } });
 }
+function OperationResponse({ copy, onChoose }) {
+  const { createElement: h, useEffect, useRef } = A0();
+  const dialog = useRef(null);
+  useEffect(() => {
+    const sheet = dialog.current;
+    sheet.showModal();
+    return () => { if (sheet.open) sheet.close(); };
+  }, []);
+  return h("dialog", { ref: dialog, className: "tol-pause-sheet game-glass tol-operation-choice",
+    "aria-labelledby": "tol-operation-choice-title", onCancel: (event) => event.preventDefault() },
+    h("h2", { id: "tol-operation-choice-title" }, copy.choice),
+    h("div", { className: "tol-operation-choices" }, ...["support", "reserve"].map((key) =>
+      h("button", { className: "game-action", type: "button", "data-response": key, key, onClick: () => onChoose(key) },
+        h("strong", null, copy[key][0]), h("span", null, copy[key][1])))));
+}
 function LP() {
   const { createElement: h, useEffect, useRef, useState } = A0();
   const levelId = D0((state) => state.levelId);
@@ -7141,6 +7295,7 @@ function LP() {
   const microscope = Microscope.labels(locale);
   const opening = openingInstructions[locale];
   const tactics = openingTactics[locale];
+  const operation = level?.operation ? fieldOperation[locale] : null;
   const arcade = Arcade.labels(locale);
   const paused = hud?.status === "paused";
   const ended = hud?.status === "victory" || hud?.status === "defeat";
@@ -7163,8 +7318,10 @@ function LP() {
         noticeTimer = window.setTimeout(() => setNotice(null), 3600);
       },
       onEnd: (result) => {
-        Microscope.saveScore("tol-research-best", result.score);
-        store.recordRun(result);
+        if (!result.operation) {
+          Microscope.saveScore("tol-research-best", result.score);
+          store.recordRun(result);
+        }
         store.setResult(result);
         resultTimer = window.setTimeout(() => {
           store.setScreen("result");
@@ -7214,6 +7371,11 @@ function LP() {
   if (!level) return null;
   const eventText = (key) => {
     if (key === "fullscreenUnavailable") return GameUI.fullscreenLabels[locale].unavailable;
+    if (key === "operationStage") {
+      const currentWave = engine.current?.wave ?? 1;
+      const upcomingBranch = currentWave === 2 && engine.current?.cleared;
+      return operation?.stages[upcomingBranch ? 2 : currentWave - 1];
+    }
     if (key === "arena") return microscope.advance;
     if (key === "catalyst") return `${arcade.tolDrop} · ${arcade.pickupHint}`;
     if (key === "mutation") return microscope.mutation;
@@ -7281,16 +7443,16 @@ function LP() {
   const panel = hud?.towerPanel;
   const tier = panel ? n5[panel.kind].tiers[panel.tier - 1] : null;
   const stats = tier ? [
-    tier.prod && `${labels.towers.prod} ${number(tier.prod)}/s`,
+    tier.prod && `${labels.towers.prod} ${number(Math.round(tier.prod * (operation ? operationCoreOutput : 1) * 10) / 10)}/s`,
     tier.slow && `${labels.towers.slow} ${number(Math.round(tier.slow * 100))}%`,
     tier.dmg && `${labels.towers.dmg} ${number(tier.dmg)}`,
     tier.range && `${labels.towers.range} ${number(tier.range)}`,
   ].filter(Boolean).join(" · ") : "";
   const choosingOpening = wave === 0 && hud?.openingAvailable && !paused;
-  const callWave = hud?.nextWaveIn > 0 && !paused && !ended && !hud.labChoices && !choosingOpening;
+  const callWave = hud?.nextWaveIn > 0 && !paused && !ended && !hud.labChoices && !choosingOpening && !hud.choosingResponse;
   const openingSummary = wave === 1 && callWave && hud?.openingSummary;
   const firstWave = wave === 0 && engine.current?.guidedOpening;
-  const labelWave = firstWave ? opening.firstWave : labels.hud.callWave;
+  const labelWave = firstWave ? opening.firstWave : operation?.next ?? labels.hud.callWave;
   const bonus = Math.ceil((hud?.nextWaveIn ?? 0) * 4);
   const cancelHint = () => engine.current?.dismissHint();
   const betweenWaves = !hud?.hint && wave > 0 && hud?.alive === 0 && callWave;
@@ -7300,7 +7462,7 @@ function LP() {
     ? `${tactics.produced} +${number(openingSummary.production)} IL-2`
     : `${tactics.remaining} ${number(openingSummary.il2)} IL-2`}`;
   const event = (choosingOpening && tactics.prompt) || openingResult || battleResult || (boss && `${boss.title} · ${boss.sub}`) ||
-    (notice && eventText(notice)) || (betweenWaves && labels.hud.waveCleared);
+    (notice && eventText(notice)) || (betweenWaves && labels.hud.waveCleared) || (!paused && operation?.stages[wave - 1]);
   const hint = !event && !panel && hud?.hint ? opening[hud.hint] : "";
   const statusText = event || hint;
   const waveAnnouncement = event && Boolean(battleResult || boss || notice === "waveCalled" || (!notice && betweenWaves));
@@ -7338,7 +7500,7 @@ function LP() {
           dangerouslySetInnerHTML: { __html: Microscope.resetIcon } }),
         act(h(pX, { className: "size-4", "aria-hidden": true }), () => engine.current?.pause(),
           { className: "game-hud__quiet", ref: pauseButton, "aria-label": opening.pause, disabled: paused || ended }))),
-    h("div", { className: "game-messages", "data-tone": choosingOpening || openingSummary ? "science" : statusTone },
+    h("div", { className: "game-messages", "data-tone": choosingOpening || openingSummary || (operation && !warning && !boss && !notice) ? "science" : statusTone },
       openingSummary && act(tactics.replay, confirmRestart, { className: "tol-open-replay" }),
       hud?.bossHealth && h("div", { className: "game-boss-wrap",
         dangerouslySetInnerHTML: { __html: Arcade.bossBar(hud.bossHealth, locale, "tol") } }),
@@ -7380,7 +7542,7 @@ function LP() {
       choosingOpening && h("div", { className: "tol-opening" },
         h("div", { className: "tol-opening-choices" }, ...Object.entries(openingFormations).map(([key, plan]) => {
           const [name, detail] = tactics[key];
-          const best = formationRecord(key);
+          const best = formationRecord(key, null, Boolean(operation));
           return act([
             h("strong", { key: "title" }, name),
             h("span", { key: "detail" }, detail),
@@ -7433,6 +7595,9 @@ function LP() {
           })),
         callWave && act(h("span", null, labelWave, " ", h("bdi", { dir: "ltr", className: "game-unit-cost" }, "+", ...resourceNumber(bonus), " IL-2")),
           () => engine.current?.callWave(), { className: "game-action--primary tol-call-wave" }))),
+    hud?.choosingResponse && !paused && !help.current?.open && h(OperationResponse, {
+      copy: operation, onChoose: (key) => engine.current?.chooseResponse(key),
+    }),
     paused && h("dialog", { className: "tol-pause-sheet game-glass", ref: pauseSheet, "aria-label": labels.hud.paused,
       onCancel: (event) => { event.preventDefault(); engine.current?.resume(); } },
       h("div", { className: "tol-pause-body" },
@@ -7463,6 +7628,7 @@ var ZY=s(A0(),1);function cq(){return typeof window<"u"&&window.__TOL_STANDALONE
   const microscope = Microscope.labels(language);
   const fmt = (value) => M0(value, language);
   const index = K6.indexOf(run.levelId);
+  const operation = run.operation ? fieldOperation[language] : null;
   const nextLevel = run.victory && index >= 0 ? K6[index + 1] : null;
   const isEndlessRecord = run.mode === "endless" && run.score >= (progress.endless?.bestScore ?? 0) && run.score > 0;
   const fallbackPlayer = { fa: "فرمانده", en: "Commander", fr: "Commandant" };
@@ -7474,7 +7640,10 @@ var ZY=s(A0(),1);function cq(){return typeof window<"u"&&window.__TOL_STANDALONE
     [labels.result.score, fmt(run.score)],
     [microscope.speed, `+${fmt(run.speedTotal ?? 0)}`],
   ];
-  const training = run.victory ? labels.result.victorySub : labels.result.defeatSub;
+  if (operation) stats.splice(2, 4,
+    [operation.time, Microscope.time(run.elapsed)], [operation.stopped, fmt(run.operation.stopped)],
+    [operation.damage, fmt(Math.ceil(run.operation.damage))], [operation.record, `${fmt(run.operation.best)}%`]);
+  const training = operation ? null : run.victory ? labels.result.victorySub : labels.result.defeatSub;
   const button = (label, action, primary = false) => h("button", {
     type: "button", className: `game-action ${primary ? "game-action--primary" : ""}`,
     onClick: action,
@@ -7499,20 +7668,23 @@ var ZY=s(A0(),1);function cq(){return typeof window<"u"&&window.__TOL_STANDALONE
       h("article", { className: "game-glass", "aria-labelledby": "tol-result-title" },
         h("header", null,
           h("h2", { id: "tol-result-title", className: run.victory ? "tol-result-win" : "tol-result-loss" },
-            run.victory ? labels.result.victoryTitle : labels.result.defeatTitle),
-          h("p", { className: "game-debrief-note" }, training),
+            operation ? (run.victory ? operation.win : operation.loss) : run.victory ? labels.result.victoryTitle : labels.result.defeatTitle),
+          training && h("p", { className: "game-debrief-note" }, training),
           isEndlessRecord && h("p", { className: "tol-result-record-note" }, labels.result.endlessRecord),
           run.victory && run.mode === "campaign" && h(vq, { stars: run.stars, size: 24 })),
         !run.victory && h("div", { dangerouslySetInnerHTML: { __html: Microscope.defeatArt(language) } }),
         h("dl", { className: "game-records tol-debrief-stats" }, ...stats.map(([label, value]) =>
           h("div", { className: "game-stat", key: label }, h("dt", null, label), h("dd", { className: "game-stat-value" }, h("bdi", { dir: "ltr" }, value))))),
-        h("p", { className: "game-debrief-note" }, copy.lesson),
+        operation && h("p", { className: "game-debrief-note" },
+          operation.plan, " · ", (openingTactics[language][run.operation.opening]?.[0] ?? openingTactics[language].manual),
+          run.operation.response && h("span", null, " / ", operation.response, " · ", operation[run.operation.response][0])),
+        h("p", { className: "game-debrief-note" }, operation?.lesson ?? copy.lesson),
         h("div", { className: "tol-result-actions" },
           nextLevel && button(labels.common.next, () => store.startRun(nextLevel), true),
           button(run.victory ? labels.common.retry : microscope.retry, () => store.startRun(run.levelId), !nextLevel),
-          run.victory && button(microscope.researchers, () => showToleranceResearchers(language)),
+          !operation && run.victory && button(microscope.researchers, () => showToleranceResearchers(language)),
           button(labels.common.menu, () => store.setScreen("menu"))),
-        h("details", { className: "tol-result-record" },
+        !operation && h("details", { className: "tol-result-record" },
           h("summary", null, labels.board.title),
           submission === "done" ?
             h("div", { className: "tol-record-actions" },
