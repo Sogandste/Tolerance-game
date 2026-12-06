@@ -3,17 +3,17 @@
     fa: {
       start: 'ورود به نبرد', mission: 'در مسیر رگ دفاع بچین و از بافت محافظت کن.',
       more: 'راهنما و گزینه‌ها', science: 'پشت بازی', plate: 'برش عرضی سرخرگ عضلانی',
-      on: 'روشن', off: 'خاموش',
+      ambience: 'صدای محیط', on: 'روشن', off: 'خاموش',
     },
     en: {
       start: 'Enter the battle', mission: 'Set up defenses along the vessel and protect the tissue.',
       more: 'Help and options', science: 'Behind the game', plate: 'Cross-section of a muscular artery',
-      on: 'On', off: 'Off',
+      ambience: 'Ambient sound', on: 'On', off: 'Off',
     },
     fr: {
       start: 'Entrer dans la bataille', mission: 'Déploie tes défenses le long du vaisseau pour protéger le tissu.',
       more: 'Aide et options', science: 'Derrière le jeu', plate: 'Coupe transversale d’une artère musculaire',
-      on: 'Activé', off: 'Désactivé',
+      ambience: 'Ambiance sonore', on: 'Activé', off: 'Désactivé',
     },
   };
 
@@ -70,9 +70,12 @@
   }
 
   window.renderToleranceCover = (h, props) => {
-    const { locale, labels, path, onStart, navigation, language, sound } = props;
+    const { locale, labels, path, onStart, navigation, language, sound, ambience } = props;
     const copy = copyByLocale[locale];
     let disposePreview;
+    const toggle = ({ active, toggle }, label) => h('button', { type: 'button',
+      className: 'tol-cover-sound', 'aria-pressed': active, onClick: toggle },
+      label, h('span', { 'aria-hidden': true }, active ? copy.on : copy.off));
     return h('main', { className: 'tol-cover' },
       h('div', { className: 'tol-cover-inner' },
         h('div', { className: 'tol-cover-tools' }, language),
@@ -90,9 +93,8 @@
           h('summary', null, copy.more),
           h('nav', { className: 'tol-cover-nav', 'aria-label': copy.more }, ...navigation.map((item) =>
             h('button', { type: 'button', key: item.key, onClick: item.go }, item.label))),
-          h('button', { type: 'button', className: 'tol-cover-sound',
-            'aria-pressed': sound.active, onClick: sound.toggle },
-            sound.label, h('span', { 'aria-hidden': true }, sound.active ? copy.on : copy.off)),
+          toggle(sound, sound.label),
+          toggle(ambience, copy.ambience),
           h('details', { className: 'tol-cover-science' },
             h('summary', null, copy.science),
             h('p', null, labels.credit),
@@ -100,6 +102,7 @@
               h('img', { src: 'artery-micrograph.jpg', alt: copy.plate, width: 960, height: 1280, loading: 'lazy' }),
               h('figcaption', null, copy.plate, ' · ',
                 h('a', { href: 'https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BE%D1%81%D1%83%D0%B4.jpg' }, h('bdi', null, 'Anastasia V. Vinogradova')), ' · ',
-                h('a', { href: 'https://creativecommons.org/licenses/by/4.0/' }, 'CC BY 4.0')))))));
+                h('a', { href: 'https://creativecommons.org/licenses/by/4.0/' }, 'CC BY 4.0')))),
+          h('p', { className: 'game-creator-credit' }, GameUI.creatorCredit[locale]))));
   };
 })();
