@@ -6806,12 +6806,14 @@ start() {
     const dt = Math.min(.05, realDt);
     this.lastTs = now;
     const moved = this.camera.step(dt);
+    const shaking = this.shakeT > 0;
+    this.shakeT = Math.max(0, this.shakeT - dt);
     if (!document.hidden && this.status !== "paused" && this.status !== "lab") {
       if (!this.ended) this.elapsed += realDt;
       this.tick(dt);
       this.renderTime += dt;
       this.render();
-    } else if ((this.needsDraw || moved) && !document.hidden) this.render();
+    } else if ((this.needsDraw || moved || shaking) && !document.hidden) this.render();
     this.raf = requestAnimationFrame(frame);
   };
   this.raf = requestAnimationFrame(frame);
@@ -6870,7 +6872,7 @@ for(let q of this.erythrocytes){if(q.x+=q.vx*Q,q.y+=q.vy*Q,q.x<-30)q.x=i5+30;if(
   const waitingForPlacement = this.guidedOpening && this.wave === 0 && !this.hintDismissed && this.towers.length === 0;
   if (!waitingForPlacement && (this.gapT -= J) <= 0) this.startWave(this.wave + 1);
 }else{
-  this.waveAge += J;if(this.spawnQueue.length>0){this.waveClock+=J;while(this.spawnQueue.length>0&&this.spawnQueue[0].time<=this.waveClock){let q=this.spawnQueue.shift();if(q)this.spawn(q.kind,q.route,q.mutant)}}if(this.spawnQueue.length===0&&this.enemies.length===0&&this.wave>0&&!this.cleared)this.waveCleared()}if(this.combo>0){if(this.comboTimer-=J,this.comboTimer<=0)this.combo=0}for(let q of Object.keys(this.abilityCd))if(this.abilityCd[q]>0)this.abilityCd[q]=Math.max(0,this.abilityCd[q]-J);if(this.anergyT>0)this.anergyT-=J;if(this.hitFlash>0)this.hitFlash-=Q*3;if(this.shakeT>0)this.shakeT-=Q;if(this.bossBanner){if(this.bossBanner.t-=Q,this.bossBanner.t<=0)this.bossBanner=null}this.tregDisabled=this.enemies.some((q)=>q.kind==="ipex"),this.updateEnemies(J),this.updateTowers(J),this.updateBolts(J);for(let q of this.particles)if(q.life-=Q,q.x+=q.vx*Q,q.y+=q.vy*Q,q.kind==="text")q.vy-=26*Q;this.particles=this.particles.filter((q)=>q.life>0);for(let q of this.tracers)q.life-=Q*6;this.tracers=this.tracers.filter((q)=>q.life>0);for(let q of this.rings)q.life-=Q,q.r+=(q.maxR-q.r)*Math.min(1,Q*7);if(this.rings=this.rings.filter((q)=>q.life>0),this.snapT+=Q,this.snapT>0.12)this.emit()}startWave(Q){if(Q>=3&&this.routes.length===1)this.openBranches();this.wave=Q,this.waveAge=0,this.waveClock=0,this.gapT=0,this.cleared=!1;let J=this.level.mode==="campaign"?this.level.waves?.[Q-1]:pw(Q);if(this.spawnQueue=[],J){for(let q of J.entries){let B=xq[q.kind].gap,U=Hk[q.kind]??0;for(let G=0;G<q.count;G++)this.spawnQueue.push({kind:q.kind,time:U+G*B})}if(Q % 5 === 0) {
+  this.waveAge += J;if(this.spawnQueue.length>0){this.waveClock+=J;while(this.spawnQueue.length>0&&this.spawnQueue[0].time<=this.waveClock){let q=this.spawnQueue.shift();if(q)this.spawn(q.kind,q.route,q.mutant)}}if(this.spawnQueue.length===0&&this.enemies.length===0&&this.wave>0&&!this.cleared)this.waveCleared()}if(this.combo>0){if(this.comboTimer-=J,this.comboTimer<=0)this.combo=0}for(let q of Object.keys(this.abilityCd))if(this.abilityCd[q]>0)this.abilityCd[q]=Math.max(0,this.abilityCd[q]-J);if(this.anergyT>0)this.anergyT-=J;if(this.hitFlash>0)this.hitFlash-=Q*3;if(this.bossBanner){if(this.bossBanner.t-=Q,this.bossBanner.t<=0)this.bossBanner=null}this.tregDisabled=this.enemies.some((q)=>q.kind==="ipex"),this.updateEnemies(J),this.updateTowers(J),this.updateBolts(J);for(let q of this.particles)if(q.life-=Q,q.x+=q.vx*Q,q.y+=q.vy*Q,q.kind==="text")q.vy-=26*Q;this.particles=this.particles.filter((q)=>q.life>0);for(let q of this.tracers)q.life-=Q*6;this.tracers=this.tracers.filter((q)=>q.life>0);for(let q of this.rings)q.life-=Q,q.r+=(q.maxR-q.r)*Math.min(1,Q*7);if(this.rings=this.rings.filter((q)=>q.life>0),this.snapT+=Q,this.snapT>0.12)this.emit()}startWave(Q){if(Q>=3&&this.routes.length===1)this.openBranches();this.wave=Q,this.waveAge=0,this.waveClock=0,this.gapT=0,this.cleared=!1;let J=this.level.mode==="campaign"?this.level.waves?.[Q-1]:pw(Q);if(this.spawnQueue=[],J){for(let q of J.entries){let B=xq[q.kind].gap,U=Hk[q.kind]??0;for(let G=0;G<q.count;G++)this.spawnQueue.push({kind:q.kind,time:U+G*B})}if(Q % 5 === 0) {
   const boss = this.spawnQueue.find((unit)=>unit.kind==="maelstrom");
   if(boss) boss.mutant=true;
   else this.spawnQueue.push({kind:"maelstrom",time:9,mutant:true});
@@ -6965,12 +6967,16 @@ render() {
   Q.fillStyle = this.level.palette.lumen;
   Q.fillRect(0, 0, width, height);
   Q.save();
+  if (this.shakeT > 0) {
+    const strength = this.shakeMag * this.shakeT / .12;
+    Q.translate((Math.random() * 2 - 1) * strength, (Math.random() * 2 - 1) * strength);
+  }
   this.camera.apply(Q);
   Q.translate(width / 2, height / 2);
   Q.scale(scale, scale);
   if (portrait) Q.rotate(-Math.PI / 2);
   Q.translate(-i5 / 2, -o5 / 2);
-  if (this.shakeT > 0) {let N=this.shakeMag*Math.min(1,this.shakeT/.12);Q.translate((Math.random()-0.5)*N,(Math.random()-0.5)*N)}else this.shakeMag=0;const F = this.renderTime;
+  const F = this.renderTime;
   Q.fillStyle = this.level.palette.lumen;
   Q.fillRect(0, 0, i5, o5);
   this.ensureVesselLayer();
