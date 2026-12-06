@@ -148,5 +148,131 @@
     );
   }
 
-  window.GameUI = { showPanel, glossary, confirmAction, SoundFX, shakeCost };
+  function canvasResolution(width, height, requested = window.devicePixelRatio || 1) {
+    // Limit the backing store to a size current mobile browsers can allocate.
+    const maxSide = 4096;
+    const ratio = Math.min(requested, maxSide / Math.max(width, height));
+    const pixelsWide = Math.max(1, Math.round(width * ratio));
+    const pixelsHigh = Math.max(1, Math.round(height * ratio));
+    return { ratio, pixelsWide, pixelsHigh, scaleX: pixelsWide / width, scaleY: pixelsHigh / height };
+  }
+
+  function watchPixelRatio(update) {
+    let query;
+    let ratio = window.devicePixelRatio || 1;
+    let timer;
+    function observe() {
+      query?.removeEventListener('change', check);
+      query = window.matchMedia(`(resolution: ${ratio}dppx)`);
+      query.addEventListener('change', check);
+    }
+    function check() {
+      const current = window.devicePixelRatio || 1;
+      if (current === ratio) return;
+      ratio = current;
+      observe();
+      update();
+    }
+    function watchVisibility() {
+      clearInterval(timer);
+      if (document.hidden) return;
+      check();
+      // Some browser engines skip resolution events when the viewport size stays fixed.
+      timer = setInterval(check, 500);
+    }
+    observe();
+    watchVisibility();
+    document.addEventListener('visibilitychange', watchVisibility);
+    return () => {
+      clearInterval(timer);
+      query.removeEventListener('change', check);
+      document.removeEventListener('visibilitychange', watchVisibility);
+    };
+  }
+
+  function bindIllustration(canvas, width, height, paint) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return () => {};
+    let lastSize;
+    function draw() {
+      if (!canvas.clientWidth || !canvas.clientHeight) return;
+      const { pixelsWide, pixelsHigh } = canvasResolution(canvas.clientWidth, canvas.clientHeight);
+      if (lastSize?.pixelsWide === pixelsWide && lastSize?.pixelsHigh === pixelsHigh) return;
+      lastSize = { pixelsWide, pixelsHigh };
+      canvas.width = pixelsWide;
+      canvas.height = pixelsHigh;
+      ctx.setTransform(pixelsWide / width, 0, 0, pixelsHigh / height, 0, 0);
+      paint(ctx, width, height);
+    }
+    const observer = new ResizeObserver(draw);
+    observer.observe(canvas);
+    const stopWatching = watchPixelRatio(draw);
+    draw();
+    return () => {
+      observer.disconnect();
+      stopWatching();
+    };
+  }
+
+  const fullscreenLabels = {
+    fa: { enter: 'تمام‌صفحه', exit: 'خروج از تمام‌صفحه', unavailable: 'تمام‌صفحه در این مرورگر یا پیش‌نمایش در دسترس نیست.' },
+    en: { enter: 'Enter fullscreen', exit: 'Exit fullscreen', unavailable: 'Fullscreen is unavailable in this browser or preview.' },
+    fr: { enter: 'Passer en plein écran', exit: 'Quitter le plein écran', unavailable: 'Le plein écran est indisponible dans ce navigateur ou cet aperçu.' },
+  };
+
+  function bindFullscreen(button, { onError, clickSound } = {}) {
+    const target = document.documentElement;
+    const labels = fullscreenLabels[target.lang] ?? fullscreenLabels.en;
+    const expand = 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5';
+    const compress = 'M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5';
+    let pending = false;
+    let disposed = false;
+
+    function sync() {
+      if (disposed) return;
+      const active = Boolean(document.fullscreenElement);
+      const supported = document.fullscreenEnabled && typeof target.requestFullscreen === 'function';
+      const label = active ? labels.exit : supported ? labels.enter : labels.unavailable;
+      button.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="${active ? compress : expand}"/></svg>`;
+      button.setAttribute('aria-label', label);
+      button.setAttribute('aria-pressed', String(active));
+      button.setAttribute('aria-disabled', String(!active && !supported));
+      button.title = label;
+    }
+
+    async function toggle() {
+      if (pending) return;
+      if (button.getAttribute('aria-disabled') === 'true') {
+        onError?.();
+        return;
+      }
+      pending = true;
+      clickSound?.();
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await target.requestFullscreen();
+      } catch {
+        if (!disposed) onError?.();
+      } finally {
+        pending = false;
+        sync();
+      }
+    }
+
+    sync();
+    button.addEventListener('click', toggle);
+    document.addEventListener('fullscreenchange', sync);
+    return () => {
+      disposed = true;
+      button.removeEventListener('click', toggle);
+      document.removeEventListener('fullscreenchange', sync);
+    };
+  }
+
+  window.GameUI = {
+    showPanel, glossary, confirmAction, SoundFX, shakeCost,
+    canvasResolution, watchPixelRatio, bindIllustration, bindFullscreen, fullscreenLabels,
+  };
 })();

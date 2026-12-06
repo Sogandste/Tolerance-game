@@ -232,6 +232,15 @@
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
 }
 
+@font-face {
+  font-family: Vazirmatn;
+  src: url("vazirmatn-semibold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+
 :root {
   --game-radius: 16px;
   --glass-line: rgba(255,255,255,.12);
@@ -483,13 +492,6 @@
 }
 
 @media (max-width: 360px) {
-  .game-hud__compact-label {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
   .game-hud__stats { gap: .3rem; padding-inline: .25rem; }
   .game-hud__stats :is(.game-counter, .game-phase) { gap: .15rem; font-size: .78rem; }
 }
@@ -497,4 +499,35 @@
 :is(html:lang(en), html:lang(fr)) :is(.game-glass h2, .game-glass h3, .game-dialog h2) {
   font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
   font-weight: 700;
+}
+
+html,
+body {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+body { position: relative; }
+.game-viewport { height: 100vh; height: 100dvh; }
+.game-fullscreen[aria-disabled="true"] { opacity: .56; }
+
+html:lang(fa) :is(.game-hud, .game-rail-action, .game-dialog) { font-weight: 600; }
+
+@media (max-width: 700px) {
+  .game-hud { flex-wrap: wrap; }
+  .game-hud__tools { margin-inline-start: auto; gap: 0; }
+}
+@media (max-width: 480px) {
+  .game-hud__compact-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
