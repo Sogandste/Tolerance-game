@@ -23,7 +23,7 @@
   margin-block-start: clamp(45px, 17vh, 154px);
 }
 .tol-cover-title { grid-area: title; margin: 0; font-size: clamp(2.5rem, 6vw, 4.55rem); line-height: 1.19; color: #fff3ec; font-weight: 850; }
-.tol-cover-title:lang(fa) { font-family: Lalezar, Vazirmatn, sans-serif; font-weight: 400; }
+.tol-cover-title:lang(fa) { font-family: Vazirmatn, sans-serif; font-weight: 900; }
 :lang(en) .tol-cover-title, :lang(fr) .tol-cover-title { font-family: "Space Grotesk", sans-serif; font-weight: 700; letter-spacing: -.03em; }
 .tol-cover-mission { grid-area: mission; margin: 9px 0 24px; color: #e8d2cd; font-size: 1.1rem; line-height: 1.7; }
 .tol-preview { grid-area: map; display: block; width: 100%; height: auto; filter: drop-shadow(0 9px 16px #0e061490); }
@@ -56,6 +56,7 @@
   position: relative;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   height: 100%;
   overflow: hidden;
@@ -69,7 +70,7 @@
   gap: 6px;
   padding: 4px max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left));
 }
-.tol-controls { grid-row: 5; justify-content: center; padding-block-end: max(5px, env(safe-area-inset-bottom)); }
+.tol-controls { grid-row: 5; justify-content: center; padding-block-start: 5px; padding-block-end: max(5px, env(safe-area-inset-bottom)); }
 .tol-defenders, .tol-wave-actions, .tol-upgrade-actions { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .tol-defenders { align-items: stretch; }
 .tol-wave-actions > .game-hud__quiet { font-size: .82rem; padding-inline: .35rem; }
@@ -78,20 +79,6 @@
 .tol-upgrade-actions .game-action { padding-inline: .55rem; }
 .tol-tower-panel { grid-row: 4; flex-wrap: wrap; font-size: var(--game-label); background: var(--game-panel); }
 .tol-tower-panel p { margin: 0; color: var(--game-muted); }
-.tol-wave-note { grid-row: 2; padding: 5px 12px; color: var(--game-phase); font-size: var(--game-label); }
-.tol-opening-note {
-  grid-row: 2;
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 4px;
-  padding-inline: 12px;
-  color: var(--game-muted);
-  font-size: .88rem;
-  line-height: 1.55;
-}
-.tol-opening-note .game-action { border-color: transparent; background: transparent; box-shadow: none; font-size: 1.15rem; }
 .tol-workspace { grid-row: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 0; }
 .tol-board { position: relative; min-width: 0; min-height: 0; }
 .tol-map { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
@@ -119,7 +106,6 @@
 .tol-cost-unit { margin-inline-end: .22em; }
 
 .tol-call-wave { padding-inline: .55rem; }
-.tol-event { position: absolute; inset-inline: max(10px, 12%); top: 15%; padding: 8px; text-align: center; color: var(--game-ink); background: var(--game-panel); pointer-events: none; }
 .tol-pause-sheet {
   position: fixed;
   inset: 0;
@@ -150,15 +136,15 @@
 .tol-debrief, .tol-scenarios, .tol-scenario { background: var(--game-surface); color: var(--game-ink); }
 .tol-debrief .panel, .tol-scenarios .panel, .tol-scenario .panel { background: var(--game-panel); border-color: var(--game-line); box-shadow: none; }
 .tol-debrief .text-muted-foreground { color: var(--game-muted); }
-.tol-debrief-stats { border-block: 1px solid var(--game-line); }
-.tol-stat-caption { font-size: .78rem; }
+.tol-debrief-stats { width: 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 700px) {
+  .tol-debrief-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tol-debrief-stats .game-stat:last-child { grid-column: 1 / -1; min-height: 54px; }
+}
 .tol-result-record input { border-radius: var(--game-radius); min-height: 44px; }
 .tol-result-record button { background: var(--game-raised); color: var(--game-ink); border: 1px solid var(--game-line); border-radius: var(--game-radius); }
-.tol-debrief-lesson { color: var(--game-muted); font-size: .95rem; line-height: 1.55; }
 .tol-call-wave bdi { font-size: .73rem; }
 .tol-scenarios button, .tol-scenario button, .tol-debrief button { min-height: 44px; }
-body:has(.tol-field) .tol-toast-viewport { inset: auto 8px 92px auto; width: min(330px, calc(100vw - 16px)); max-height: 125px; overflow: hidden; padding: 0; pointer-events: none; }
-body:has(.tol-field) .tol-toast-viewport > li { pointer-events: none; }
 @media (max-width: 700px) {
   .tol-workspace { grid-template-columns: minmax(0, 1fr); }
   .tol-dossier { display: none; }
@@ -169,7 +155,6 @@ body:has(.tol-field) .tol-toast-viewport > li { pointer-events: none; }
   .tol-controls:has(.tol-call-wave) .tol-defenders { flex-basis: 100%; }
   .tol-controls:has(.tol-call-wave) .tol-wave-actions { width: 100%; }
   .tol-call-wave { flex: 1; }
-  .tol-opening-note { min-height: 44px; padding-inline: 8px; }
   .tol-pause-sheet { inset: auto 0 0; width: 100%; max-width: 100%; max-height: 85dvh; }
   .tol-pause-body { width: 100%; padding-block-end: max(16px, env(safe-area-inset-bottom)); }
 }
@@ -185,3 +170,31 @@ body:has(.tol-field) .tol-toast-viewport > li { pointer-events: none; }
 @media (max-width: 480px) {
   .tol-defenders:has(.game-action:nth-child(5)) .tol-cost-unit { display: none; }
 }
+
+.tol-pause-sheet.game-glass { border-radius: 20px; }
+.tol-pause-sheet:open { animation: game-screen-in 210ms var(--game-ease) both; }
+.tol-pause-sheet .tol-pause-body { background: transparent; border: 0; }
+.tol-pause-tools { flex-wrap: wrap; }
+.tol-pause-tools > .game-action { padding-inline: .62rem; }
+.tol-result-shell { min-height: 100%; display: grid; align-content: center; gap: 14px; padding: 18px 12px; }
+.tol-result-shell .game-glass {
+  width: min(100%, 520px);
+  margin-inline: auto;
+  padding: clamp(14px, 4vw, 23px);
+  display: grid;
+  gap: 13px;
+}
+.tol-record-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tol-record-actions input { min-width: 100px; flex: 1 1 130px; }
+.tol-record-actions button { padding: .5rem .65rem; }
+.tol-debrief h2 { font-size: clamp(1.42rem, 3.4vw, 2.15rem); line-height: 1.35; }
+@media (prefers-reduced-motion: reduce) {
+  .tol-pause-sheet:open { animation: none; }
+}
+.tol-result-win { color: var(--game-health); }
+.tol-result-loss { color: var(--game-danger); }
+.tol-result-record-note { color: var(--game-resource); }
+.tol-result-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.tol-result-actions > button { flex: 1 1 120px; padding: 6px 10px; }
+.tol-result-record > summary { min-height: 44px; padding-block: 9px; cursor: pointer; }
+.tol-result-record input { border: 1px solid var(--game-line); color: var(--game-ink); padding: 5px 8px; }

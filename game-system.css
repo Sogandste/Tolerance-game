@@ -224,10 +224,10 @@
 }
 
 @font-face {
-  font-family: Lalezar;
-  src: url("lalezar-arabic.woff2") format("woff2");
+  font-family: Vazirmatn;
+  src: url("vazirmatn-black.woff2") format("woff2");
   font-style: normal;
-  font-weight: 400;
+  font-weight: 900;
   font-display: swap;
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
 }
@@ -354,4 +354,147 @@
 @media (prefers-reduced-motion: reduce) {
   :is(.game-action--primary,.bio-cta) { transition: none; }
   :is(.game-action--primary,.bio-cta):hover { transform: none; }
+}
+
+/* Timed feedback stays in the HUD so it never changes the map projection. */
+.game-messages {
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+  block-size: 48px;
+  padding-inline: max(8px, env(safe-area-inset-left));
+  color: var(--game-muted);
+  font-size: .88rem;
+  line-height: 1.45;
+}
+.game-messages__text {
+  min-inline-size: 0;
+  max-block-size: 100%;
+  margin: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.game-messages__text p { margin: 0; }
+.game-messages[data-tone="event"] { color: var(--game-phase); }
+.game-messages[data-tone="warn"] { color: var(--game-danger); }
+.game-messages .game-messages__dismiss {
+  flex: 0 0 44px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  font-size: 1.15rem;
+}
+@media (max-width: 700px) {
+  .game-messages { block-size: 62px; }
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("plus-jakarta-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root {
+  --game-ease: cubic-bezier(.22, 1, .36, 1);
+  --glass-dialog: color-mix(in srgb, var(--game-panel) 87%, transparent);
+}
+
+.game-counter bdi, .game-phase bdi, .game-unit-cost, .game-stat-value, .game-term {
+  font-variant-numeric: tabular-nums;
+}
+
+.game-rail-action {
+  transition: transform 170ms var(--game-ease), box-shadow 170ms var(--game-ease), border-color 170ms var(--game-ease), opacity 150ms ease;
+}
+.game-rail-action:not([aria-disabled="true"], :disabled) {
+  border-color: color-mix(in srgb, var(--game-ink) 24%, transparent);
+}
+@media (hover: hover) {
+  .game-rail-action:hover:not([aria-disabled="true"], :disabled) {
+    border-color: var(--game-health);
+    box-shadow: var(--glass-lift), 0 0 16px var(--unit-glow);
+  }
+}
+.game-rail-action[aria-pressed="true"]:not([aria-disabled="true"]) {
+  border-color: var(--game-focus);
+  box-shadow: 0 0 14px var(--unit-glow);
+  transform: translateY(-4px);
+}
+.game-rail-action:active:not([aria-disabled="true"], :disabled) {
+  translate: none;
+  transform: scale(.96);
+}
+.game-rail-action:is([data-unaffordable], :disabled) {
+  opacity: .45;
+  filter: grayscale(.75);
+  box-shadow: none;
+}
+.game-rail-action[data-unaffordable]:hover { background-color: var(--game-surface); }
+
+.game-glass, .game-dialog {
+  border: 1px solid var(--glass-line);
+  border-radius: 20px;
+  background: var(--glass-dialog);
+  box-shadow: 0 12px 30px rgba(8, 8, 9, .22);
+  backdrop-filter: blur(8px);
+}
+.game-glass { color: var(--game-ink); }
+.game-dialog__head { background: color-mix(in srgb, var(--game-panel) 94%, transparent); }
+.game-dialog__head h2 { overflow-wrap: anywhere; }
+.game-dialog__close { flex: 0 1 auto; }
+.game-glossary summary { overflow-wrap: anywhere; }
+
+.game-records {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+  gap: 7px;
+  margin: 0;
+}
+.game-stat {
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  min-height: 63px;
+  min-width: 0;
+  padding: 7px 8px;
+  text-align: center;
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  background: var(--glass-face);
+}
+.game-stat > :is(dt, .game-stat-label) { color: var(--game-muted); overflow-wrap: anywhere; font-size: .79rem; line-height: 1.4; }
+.game-stat-value { margin: 0; color: var(--game-resource); font-weight: 800; font-size: 1.05rem; }
+.game-debrief-note { color: var(--game-muted); font-size: .9rem; line-height: 1.6; }
+
+.game-dialog:open { animation: game-screen-in 210ms var(--game-ease) both; }
+@keyframes game-screen-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 380px) {
+  .game-hud__stats { padding-inline: .33rem; gap: .32rem; }
+  .game-hud__tools { gap: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-rail-action { transition: none; }
+  .game-dialog:open { animation: none; }
+}
+
+@media (max-width: 360px) {
+  .game-hud__compact-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .game-hud__stats { gap: .3rem; padding-inline: .25rem; }
+  .game-hud__stats :is(.game-counter, .game-phase) { gap: .15rem; font-size: .78rem; }
+}
+
+:is(html:lang(en), html:lang(fr)) :is(.game-glass h2, .game-glass h3, .game-dialog h2) {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
 }
