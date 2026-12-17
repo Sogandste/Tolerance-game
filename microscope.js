@@ -4,7 +4,7 @@
   const copy = {
     fa: {
       fiction: 'مهاجم کارتونی', tolNote: 'مهاجم خاردار شخصیت خیالی بازی است. در این سناریوها، هدف مهار واکنش سلول‌های خودواکنش‌گر به بافت خودی است.', cellNote: 'مهاجم خاردار مانع خیالی بازی است. ماکروفاژها سلول‌های ایمنی‌اند و می‌توانند ذرات را در محیط سلولی ببلعند.',
-      reset: 'بازنشانی نما (۱۰۰٪)', elapsed: 'زمان بازی', speed: 'پاداش سرعت', researchers: 'لیگ پژوهشگران برتر',
+      reset: 'بازنشانی نما (۱۰۰٪)', elapsed: 'زمان بازی', speed: 'پاداش سرعت', researchers: 'رکوردهای همین مرورگر',
       benchmark: 'امتیازهای هدف خیالی‌اند. بهترین امتیاز تو در همین مرورگر ذخیره می‌شود.',
       you: 'تو', pasteur: 'پاستور', jenner: 'جنر', metchnikoff: 'مچنیکوف', retry: 'انتقام و تلاش مجدد', laugh: 'هاهاها!',
       mutation: 'جهش مهاجم', advance: 'میدان گسترش یافت. برای دیدن مسیرهای تازه، نما را بکش یا کوچک کن.',
@@ -16,7 +16,7 @@
     },
     en: {
       fiction: 'The cartoon invader', tolNote: 'The spiky invader is fictional. These scenarios model self-reactive immune cells attacking the body’s own tissue.', cellNote: 'The spiky invader is a fictional obstacle. Macrophages are immune cells that can engulf particles in their surroundings.',
-      reset: 'Reset view (100%)', elapsed: 'Elapsed time', speed: 'Speed bonus', researchers: 'Top Researchers',
+      reset: 'Reset view (100%)', elapsed: 'Elapsed time', speed: 'Speed bonus', researchers: 'Scores on this browser',
       benchmark: 'The named scores are fictional benchmarks. Your best score is saved in this browser.',
       you: 'You', pasteur: 'Pasteur', jenner: 'Jenner', metchnikoff: 'Metchnikoff', retry: 'Revenge & Retry', laugh: 'HA-HA-HA!',
       mutation: 'Invader mutation', advance: 'The field has expanded. Drag or zoom out to find the new vessel branches.',
@@ -28,7 +28,7 @@
     },
     fr: {
       fiction: 'L’intrus du jeu', tolNote: 'L’intrus à pointes est fictif. Ces scénarios modélisent l’attaque des tissus de l’organisme par des cellules immunitaires autoréactives.', cellNote: 'L’intrus à pointes est un obstacle fictif. Les macrophages sont des cellules immunitaires capables d’engloutir des particules alentour.',
-      reset: 'Réinitialiser la vue (100 %)', elapsed: 'Temps écoulé', speed: 'Bonus de rapidité', researchers: 'Ligue des chercheurs',
+      reset: 'Réinitialiser la vue (100 %)', elapsed: 'Temps écoulé', speed: 'Bonus de rapidité', researchers: 'Scores de ce navigateur',
       benchmark: 'Les scores de référence sont fictifs. Ton meilleur score est enregistré dans ce navigateur.',
       you: 'Toi', pasteur: 'Pasteur', jenner: 'Jenner', metchnikoff: 'Metchnikoff', retry: 'Prendre sa revanche', laugh: 'NIARK NIARK!',
       mutation: 'Mutation de l’intrus', advance: 'Le terrain s’agrandit. Déplace la vue ou dézoome pour trouver les nouvelles branches.',
