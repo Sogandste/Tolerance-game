@@ -14,28 +14,35 @@
   margin-inline: auto;
   padding: clamp(12px, 3vw, 40px) clamp(20px, 5vw, 64px) 25px;
 }
-.tol-cover-tools { display: flex; justify-content: flex-end; }
+.tol-cover-tools { grid-area: tools; display: flex; justify-content: flex-start; margin-bottom: 8px; }
 .tol-cover-main {
   display: grid;
-  grid-template: "title map" auto "mission map" auto "start map" auto "duration map" auto "full map" auto "fulltime map" auto "league map" auto / minmax(0, .9fr) minmax(0, 1.45fr);
+  grid-template: "tools map" auto "title map" auto "mission map" auto "plays map" auto "more map" auto / minmax(0, 22rem) minmax(0, 1.4fr);
   align-items: center;
-  column-gap: clamp(16px, 4vw, 50px);
-  margin-block-start: clamp(45px, 17vh, 154px);
+  column-gap: clamp(24px, 4vw, 56px);
+  margin-block-start: clamp(24px, 8vh, 80px);
 }
 .tol-cover-title { grid-area: title; margin: 0; font-size: clamp(2.5rem, 6vw, 4.55rem); line-height: 1.28; color: #fff3ec; }
-.tol-cover-mission { grid-area: mission; margin: 9px 0 24px; color: #e8d2cd; font-size: 1.1rem; line-height: 1.7; }
+.tol-cover-mission { grid-area: mission; margin: 8px 0 16px; color: #e8d2cd; font-size: 1.1rem; line-height: 1.7; }
 .tol-preview { aspect-ratio: 1280 / 465; grid-area: map; display: block; width: 100%; height: auto; filter: drop-shadow(0 9px 16px #0e061490); }
-.tol-cover-start { grid-area: start; justify-self: start; min-height: 52px; min-width: min(100%, 218px); padding: 9px 18px; background: #f0c4ae; color: #2b1d27; font-size: 1rem; font-weight: 850; }
-.tol-cover-start:hover { background: #ffdbc8; }
-.tol-cover-full { grid-area: full; justify-self: start; min-height: 44px; margin-top: 8px; padding: 8px 0; color: #f0c4ae; font-size: .95rem; text-decoration: underline; text-underline-offset: .18em; }
-.tol-cover-full:hover { color: #ffdbc8; }
-.tol-cover-fulltime { grid-area: fulltime; }
-.tol-cover-league { grid-area: league; justify-self: start; min-height: 44px; margin-top: 4px; padding: 8px 0; color: #f0c4ae; font-weight: 750; text-align: start; }
-.tol-cover-league:hover { color: #ffdbc8; }
-.tol-cover-options { margin-block-start: 10px; max-width: min(100%, 380px); color: #e2c9c6; }
-.tol-cover-options summary { width: fit-content; min-height: 44px; padding: 10px 0; cursor: pointer; font-size: .92rem; }
+.tol-cover-plays { grid-area: plays; display: grid; gap: 8px; width: 100%; }
+.tol-cover-play {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  width: 100%; min-height: 58px; padding: 10px 16px; border: 1px solid #f0c4ae73; border-radius: 16px;
+  background: transparent; color: #fff3ec; font: inherit; text-align: center; cursor: pointer;
+}
+.tol-cover-play span { font-size: 1rem; font-weight: 750; line-height: 1.35; }
+.tol-cover-play small { color: #e4cdc6; font-size: .78rem; font-weight: 500; line-height: 1.4; }
+.tol-cover-play--primary { min-height: 66px; background: #f0c4ae; color: #2b1d27; border-color: #f0c4ae; }
+.tol-cover-play--primary small { color: #6a463c; }
+.tol-cover-play--quiet { background: #2c2028; border-color: #6d5160; }
+.tol-cover-play:hover { background: #3a2a34; }
+.tol-cover-play--primary:hover { background: #ffdbc8; }
+.tol-cover-play--quiet:hover { background: #3a2a34; }
+.tol-cover-options { grid-area: more; margin: 2px 0 0; max-width: none; color: #e2c9c6; }
+.tol-cover-options > summary { width: 100%; min-height: 44px; padding: 10px 0; cursor: pointer; font-size: .92rem; text-align: center; }
 .tol-cover-options :is(summary, button):hover { color: #fff3ec; }
-.tol-cover-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-block: 1px solid #5b444c; }
+.tol-cover-nav { display: grid; grid-template-columns: 1fr; border-block: 1px solid #5b444c; }
 .tol-cover-nav button, .tol-cover-sound { min-height: 44px; padding: 7px 8px; text-align: start; color: #f2e0da; }
 .tol-cover-nav button:hover, .tol-cover-sound:hover { background: #342735; }
 .tol-cover-sound { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border-bottom: 1px solid #5b444c; }
@@ -48,11 +55,13 @@
 .tol-cover :is(button, summary, a):focus-visible { outline: 2px solid #f1c8b7; outline-offset: 3px; }
 @media (max-width: 710px) {
   .tol-cover-inner { max-width: 440px; }
-  .tol-cover-main { grid-template: "title" "map" "mission" "start" "duration" "full" "fulltime" "league" / minmax(0, 1fr); margin-block-start: clamp(16px, 5vh, 45px); }
+  .tol-cover-main { grid-template: "tools" "title" "map" "mission" "plays" "more" / minmax(0, 1fr); margin-block-start: clamp(16px, 5vh, 45px); }
+  .tol-cover-tools { justify-content: center; }
+  .tol-cover-title, .tol-cover-mission { text-align: center; }
   .tol-cover-title { font-size: clamp(2.25rem, 11vw, 3.6rem); }
   .tol-preview { margin-block-start: 14px; }
   .tol-cover-mission { margin: 8px 0 16px; }
-  .tol-cover-start, .tol-cover-full, .tol-cover-league { width: 100%; }
+  .tol-cover-plays { width: 100%; }
 }
 
 .tol-field {

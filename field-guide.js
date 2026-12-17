@@ -73,7 +73,7 @@
   }
 
   window.renderToleranceCover = (h, props) => {
-    const { locale, labels, path, onStart, onLesson, onLeague, league, navigation, language, sound, ambience, operation } = props;
+    const { locale, labels, path, onStart, onLesson, onLeague, league, rank, navigation, language, sound, ambience, operation } = props;
     const copy = copyByLocale[locale];
     let disposePreview;
     const toggle = ({ active, toggle }, label) => h('button', { type: 'button',
@@ -81,8 +81,8 @@
       label, h('span', { 'aria-hidden': true }, active ? copy.on : copy.off));
     return h('main', { className: 'tol-cover' },
       h('div', { className: 'tol-cover-inner' },
-        h('div', { className: 'tol-cover-tools' }, language),
         h('div', { className: 'tol-cover-main' },
+          h('div', { className: 'tol-cover-tools' }, language),
           h('h1', { className: 'tol-cover-title' }, locale === 'fa' ? 'تحمل' : labels.title),
           h('p', { className: 'tol-cover-mission' }, copy.mission),
           h('canvas', { className: 'tol-preview', width: 1280, height: 465, 'aria-hidden': true,
@@ -91,12 +91,14 @@
               if (canvas) disposePreview = GameUI.bindIllustration(canvas, 1280, 465,
                 (ctx, width, height) => drawMap(ctx, width, height, path));
             } }),
-          h('button', { type: 'button', className: 'tol-cover-start bio-cta', onClick: onLesson }, copy.lesson),
-          h('p', { className: 'tol-cover-duration' }, copy.lessonTime),
-          h('button', { type: 'button', className: 'tol-cover-full', onClick: onStart }, operation.start),
-          h('p', { className: 'tol-cover-duration tol-cover-fulltime' }, operation.duration),
-          h('button', { type: 'button', className: 'tol-cover-league', onClick: onLeague }, league)),
-        h('details', { className: 'tol-cover-options' },
+          h('div', { className: 'tol-cover-plays' },
+            h('button', { type: 'button', className: 'tol-cover-play tol-cover-play--primary bio-cta', onClick: onLesson },
+              h('span', null, copy.lesson), h('small', null, copy.lessonTime)),
+            h('button', { type: 'button', className: 'tol-cover-play', onClick: onStart },
+              h('span', null, operation.start), h('small', null, operation.duration)),
+            h('button', { type: 'button', className: 'tol-cover-play tol-cover-play--quiet', onClick: onLeague },
+              h('span', null, league), h('small', null, rank))),
+          h('details', { className: 'tol-cover-options' },
           h('summary', null, copy.more),
           h('nav', { className: 'tol-cover-nav', 'aria-label': copy.more }, ...navigation.map((item) =>
             h('button', { type: 'button', key: item.key, onClick: item.go }, item.label))),
@@ -110,6 +112,6 @@
               h('figcaption', null, copy.plate, ' · ',
                 h('a', { href: 'https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BE%D1%81%D1%83%D0%B4.jpg' }, h('bdi', null, 'Anastasia V. Vinogradova')), ' · ',
                 h('a', { href: 'https://creativecommons.org/licenses/by/4.0/' }, 'CC BY 4.0')))),
-          h('p', { className: 'game-creator-credit' }, GameUI.creatorCredit[locale]))));
+          h('p', { className: 'game-creator-credit' }, GameUI.creatorCredit[locale])))));
   };
 })();

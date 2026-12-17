@@ -6581,7 +6581,8 @@ function dw({className:Q}){let J=D0((B)=>B.sound),q=D0((B)=>B.setSound);return J
     onStart: action(() => store.startRun("operation")),
     onLesson: action(() => store.startRun("lesson")),
     onLeague: action(() => showToleranceResearchers(locale)),
-    league: `${Microscope.labels(locale).league} · ${toleranceRank(locale).label}`,
+    league: Microscope.labels(locale).league,
+    rank: toleranceRank(locale).label,
     operation: fieldOperation[locale],
     language: h(uw),
     sound: { active: sound, label: labels.common.sound, toggle: action(() => store.setSound(!sound)) },
@@ -6590,7 +6591,6 @@ function dw({className:Q}){let J=D0((B)=>B.sound),q=D0((B)=>B.setSound);return J
       nav("campaign", "levels"),
       { ...nav("endless", "brief"), go: action(() => { store.setLevel("endless"); store.setScreen("brief"); }) },
       nav("learn", "learn"),
-      { key: "leaderboard", label: `${Microscope.labels(locale).league} · ${toleranceRank(locale).label}`, go: action(() => showToleranceResearchers(locale)) },
     ],
   });
 }
