@@ -2,16 +2,19 @@
   const copyByLocale = {
     fa: {
       mission: 'در مسیر رگ دفاع بچین و از بافت محافظت کن.',
+      lesson: 'درس سه‌دقیقه‌ای', lessonTime: '۲ موج · حدود ۳ دقیقه',
       more: 'راهنما و گزینه‌ها', science: 'پشت بازی', plate: 'برش عرضی سرخرگ عضلانی',
       ambience: 'صدای محیط', on: 'روشن', off: 'خاموش',
     },
     en: {
       mission: 'Set up defenses along the vessel and protect the tissue.',
+      lesson: 'Three-minute lesson', lessonTime: '2 waves · about 3 min',
       more: 'Help and options', science: 'Behind the game', plate: 'Cross-section of a muscular artery',
       ambience: 'Ambient sound', on: 'On', off: 'Off',
     },
     fr: {
       mission: 'Déploie tes défenses le long du vaisseau pour protéger le tissu.',
+      lesson: 'Leçon de trois minutes', lessonTime: '2 vagues · environ 3 min',
       more: 'Aide et options', science: 'Derrière le jeu', plate: 'Coupe transversale d’une artère musculaire',
       ambience: 'Ambiance sonore', on: 'Activé', off: 'Désactivé',
     },
@@ -70,7 +73,7 @@
   }
 
   window.renderToleranceCover = (h, props) => {
-    const { locale, labels, path, onStart, navigation, language, sound, ambience, operation } = props;
+    const { locale, labels, path, onStart, onLesson, navigation, language, sound, ambience, operation } = props;
     const copy = copyByLocale[locale];
     let disposePreview;
     const toggle = ({ active, toggle }, label) => h('button', { type: 'button',
@@ -88,8 +91,10 @@
               if (canvas) disposePreview = GameUI.bindIllustration(canvas, 1280, 465,
                 (ctx, width, height) => drawMap(ctx, width, height, path));
             } }),
-          h('button', { type: 'button', className: 'tol-cover-start bio-cta', onClick: onStart }, operation.start),
-          h('p', { className: 'tol-cover-duration' }, operation.duration)),
+          h('button', { type: 'button', className: 'tol-cover-start bio-cta', onClick: onLesson }, copy.lesson),
+          h('p', { className: 'tol-cover-duration' }, copy.lessonTime),
+          h('button', { type: 'button', className: 'tol-cover-full', onClick: onStart }, operation.start),
+          h('p', { className: 'tol-cover-duration tol-cover-fulltime' }, operation.duration)),
         h('details', { className: 'tol-cover-options' },
           h('summary', null, copy.more),
           h('nav', { className: 'tol-cover-nav', 'aria-label': copy.more }, ...navigation.map((item) =>
