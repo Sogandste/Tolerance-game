@@ -6580,6 +6580,8 @@ function dw({className:Q}){let J=D0((B)=>B.sound),q=D0((B)=>B.setSound);return J
     locale, labels: labels.menu, path,
     onStart: action(() => store.startRun("operation")),
     onLesson: action(() => store.startRun("lesson")),
+    onLeague: action(() => showToleranceResearchers(locale)),
+    league: `${Microscope.labels(locale).league} · ${toleranceRank(locale).label}`,
     operation: fieldOperation[locale],
     language: h(uw),
     sound: { active: sound, label: labels.common.sound, toggle: action(() => store.setSound(!sound)) },
@@ -6588,7 +6590,7 @@ function dw({className:Q}){let J=D0((B)=>B.sound),q=D0((B)=>B.setSound);return J
       nav("campaign", "levels"),
       { ...nav("endless", "brief"), go: action(() => { store.setLevel("endless"); store.setScreen("brief"); }) },
       nav("learn", "learn"),
-      { key: "leaderboard", label: Microscope.labels(locale).researchers, go: action(() => showToleranceResearchers(locale)) },
+      { key: "leaderboard", label: `${Microscope.labels(locale).league} · ${toleranceRank(locale).label}`, go: action(() => showToleranceResearchers(locale)) },
     ],
   });
 }
@@ -7251,10 +7253,47 @@ const battleCopy = {
   },
 };
 
+const TOL_RANKS = {
+  fa: [
+    { min: 0, label: "نگهبان تازه‌کار" },
+    { min: 400, label: "نگهبان رگ" },
+    { min: 1200, label: "تنظیم‌گر" },
+    { min: 3000, label: "پژوهشگر تحمل" },
+    { min: 7000, label: "حافظ بافت" },
+    { min: 14000, label: "استاد تحمل" },
+  ],
+  en: [
+    { min: 0, label: "New guard" },
+    { min: 400, label: "Vessel guard" },
+    { min: 1200, label: "Regulator" },
+    { min: 3000, label: "Tolerance researcher" },
+    { min: 7000, label: "Tissue keeper" },
+    { min: 14000, label: "Master of tolerance" },
+  ],
+  fr: [
+    { min: 0, label: "Garde débutant" },
+    { min: 400, label: "Garde du vaisseau" },
+    { min: 1200, label: "Régulateur" },
+    { min: 3000, label: "Chercheur en tolérance" },
+    { min: 7000, label: "Gardien du tissu" },
+    { min: 14000, label: "Maître de la tolérance" },
+  ],
+};
+function toleranceBestScore(extra = 0) {
+  const recorded = Object.values(D0.getState().progress || {}).reduce((best, level) => Math.max(best, level?.bestScore || 0), 0);
+  let saved = 0;
+  try { saved = Number(localStorage.getItem("tol-research-best")) || 0; } catch {}
+  return Math.max(recorded, saved, extra || 0);
+}
+function toleranceRank(locale, extra = 0) {
+  const ranks = TOL_RANKS[locale] || TOL_RANKS.en;
+  return ranks.reduce((current, rank) => toleranceBestScore(extra) >= rank.min ? rank : current, ranks[0]);
+}
 function showToleranceResearchers(locale) {
-  const recorded = Object.values(D0.getState().progress).reduce((best, level) => Math.max(best, level.bestScore || 0), 0);
-  return Microscope.showResearchers({ locale, key: "tol-research-best", legacyScore: recorded,
-    benchmarks: { pasteur: 8800, jenner: 5400, metchnikoff: 3100 } });
+  return Microscope.showResearchers({
+    locale, key: "tol-research-best", legacyScore: toleranceBestScore(),
+    ranks: TOL_RANKS[locale] || TOL_RANKS.en,
+  });
 }
 function OperationResponse({ copy, onChoose }) {
   const { createElement: h, useEffect, useRef } = A0();
@@ -7320,10 +7359,8 @@ function LP() {
         noticeTimer = window.setTimeout(() => setNotice(null), 3600);
       },
       onEnd: (result) => {
-        if (!result.operation) {
-          Microscope.saveScore("tol-research-best", result.score);
-          store.recordRun(result);
-        }
+        Microscope.saveScore("tol-research-best", result.score);
+        if (!result.operation) store.recordRun(result);
         store.setResult(result);
         resultTimer = window.setTimeout(() => {
           store.setScreen("result");
@@ -7645,6 +7682,7 @@ var ZY=s(A0(),1);function cq(){return typeof window<"u"&&window.__TOL_STANDALONE
   if (operation) stats.splice(2, 4,
     [operation.time, Microscope.time(run.elapsed)], [operation.stopped, fmt(run.operation.stopped)],
     [operation.damage, fmt(Math.ceil(run.operation.damage))], [operation.record, `${fmt(run.operation.best)}%`]);
+  stats.push([microscope.league, toleranceRank(language, run.score).label]);
   const training = operation ? null : run.victory ? labels.result.victorySub : labels.result.defeatSub;
   const button = (label, action, primary = false) => h("button", {
     type: "button", className: `game-action ${primary ? "game-action--primary" : ""}`,

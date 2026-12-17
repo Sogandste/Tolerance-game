@@ -124,6 +124,12 @@
 .game-dialog__head h2 { margin: 0; font-size: var(--game-heading); line-height: 1.4; }
 .game-dialog__close { padding-inline: .65rem; }
 .game-dialog__body { padding: .9rem 1rem 1rem; font-size: var(--game-copy); line-height: 1.6; }
+.game-league-standing { margin: 0 0 .75rem; font-weight: 800; }
+.game-league table { width: 100%; border-collapse: collapse; }
+.game-league td { padding: .45rem .1rem; border-bottom: 1px solid var(--game-line); }
+.game-league td:last-child { text-align: end; font-variant-numeric: tabular-nums; }
+.game-league tr.game-league-you td { font-weight: 800; background: color-mix(in srgb, var(--game-line) 55%, transparent); }
+.game-league p:last-child { margin: .75rem 0 0; font-size: .86rem; }
 .game-dialog__body > :first-child { margin-block-start: 0; }
 .game-dialog__body > :last-child { margin-block-end: 0; }
 .game-glossary details + details { border-top: 1px solid var(--game-line); }

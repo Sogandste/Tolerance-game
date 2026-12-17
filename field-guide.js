@@ -73,7 +73,7 @@
   }
 
   window.renderToleranceCover = (h, props) => {
-    const { locale, labels, path, onStart, onLesson, navigation, language, sound, ambience, operation } = props;
+    const { locale, labels, path, onStart, onLesson, onLeague, league, navigation, language, sound, ambience, operation } = props;
     const copy = copyByLocale[locale];
     let disposePreview;
     const toggle = ({ active, toggle }, label) => h('button', { type: 'button',
@@ -94,7 +94,8 @@
           h('button', { type: 'button', className: 'tol-cover-start bio-cta', onClick: onLesson }, copy.lesson),
           h('p', { className: 'tol-cover-duration' }, copy.lessonTime),
           h('button', { type: 'button', className: 'tol-cover-full', onClick: onStart }, operation.start),
-          h('p', { className: 'tol-cover-duration tol-cover-fulltime' }, operation.duration)),
+          h('p', { className: 'tol-cover-duration tol-cover-fulltime' }, operation.duration),
+          h('button', { type: 'button', className: 'tol-cover-league', onClick: onLeague }, league)),
         h('details', { className: 'tol-cover-options' },
           h('summary', null, copy.more),
           h('nav', { className: 'tol-cover-nav', 'aria-label': copy.more }, ...navigation.map((item) =>
